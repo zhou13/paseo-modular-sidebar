@@ -11,6 +11,8 @@ import { Segmented } from "./segmented";
 import { Button } from "./controls";
 import { preferences } from "../shared/organization";
 import { groupSpacingLabels, groupSpacingModes } from "../shared/group-header";
+import { chipOrder, hiddenToolbarItems, isToolbarDefault, moveChip, toggleToolbarItem, toolbarButtons, toolbarItemIcons, toolbarItemLabels, type ToolbarChip } from "../shared/toolbar";
+import { useDragDrop } from "./drag";
 import { WorkspaceCardView } from "./card";
 import { sampleCard } from "./card-sample";
 import type { Theme } from "./controls";
@@ -26,6 +28,36 @@ function Row({ theme, compact, title, hint, children }: { theme: Theme; compact:
       {hint ? <Text style={{ color: theme.colors.foregroundMuted, fontSize: font.sm }}>{hint}</Text> : null}
     </View>
     {children}
+  </View>;
+}
+
+// Merged toolbar chip control in settings: click toggles visibility, drag reorders among chips.
+function DraggableToolbarChip({ theme, chip, order, on, disabled, onToggle, onReorder }: {
+  theme: Theme; chip: ToolbarChip; order: readonly ToolbarChip[]; on: boolean; disabled: boolean;
+  onToggle: () => void; onReorder: (next: ToolbarChip[]) => void;
+}) {
+  const dnd = useDragDrop({
+    payload: disabled ? null : { kind: "chip", id: chip },
+    label: toolbarItemLabels[chip],
+    axis: "x",
+    decide: disabled ? undefined : (payload, ratio) => payload.kind === "chip" && payload.id !== chip ? (ratio < 0.5 ? "before" : "after") : null,
+    onDrop: (payload, position) => {
+      if (payload.kind === "chip" && position !== "inside") onReorder(moveChip(order, payload.id as ToolbarChip, chip, position));
+    },
+  });
+  return <View ref={dnd.ref} testID={`settings-toolbar-chip-${chip}`} style={{ position: "relative" }}>
+    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on}
+      accessibilityLabel={`Toolbar ${toolbarItemLabels[chip]}`} disabled={disabled} onPress={onToggle}
+      style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1,
+        opacity: disabled ? 0.45 : 1,
+        borderColor: on ? theme.colors.accent : theme.colors.border, backgroundColor: on ? theme.colors.surface2 : "transparent" }}>
+      {on ? <Icon name="Check" size={font.sm} color={theme.colors.accent} /> : null}
+      <Icon name={toolbarItemIcons[chip]} size={font.sm} color={on ? theme.colors.foreground : theme.colors.foregroundMuted} />
+      <Text style={{ color: on ? theme.colors.foreground : theme.colors.foregroundMuted, fontSize: font.sm }}>{toolbarItemLabels[chip]}</Text>
+    </Pressable>
+    {dnd.position === "before" || dnd.position === "after" ? <View testID="settings-chip-drop-line" pointerEvents="none"
+      style={{ position: "absolute", top: 2, bottom: 2, width: 2, borderRadius: 1, backgroundColor: theme.colors.accent,
+        ...(dnd.position === "before" ? { left: -5 } : { right: -5 }) }} /> : null}
   </View>;
 }
 
@@ -130,6 +162,61 @@ export function CardSettingsScreen({ theme, layout: surface }: Pick<PluginSurfac
             }} />
           </View>
         </View> : null}
+      </SettingsCard>
+    </SettingsSection>
+    <SettingsSection title="Toolbar">
+      <SettingsCard>
+        <View style={{ paddingHorizontal: 16 }}>
+          <View style={{ paddingVertical: 12, gap: 10 }}>
+            <View style={{ gap: 3 }}>
+              <Text style={{ color: theme.colors.foreground, fontSize: font.md }}>Buttons</Text>
+              <Text style={{ color: theme.colors.foregroundMuted, fontSize: font.sm }}>
+                Click to show or hide a button. Drag chips to reorder them (also works in the sidebar). The ⋯ menu always stays visible. Saved on this device only.
+              </Text>
+            </View>
+            {(() => {
+              const toolbarOrder = chipOrder(prefs?.toolbarOrder ?? []);
+              const toolbarHidden = hiddenToolbarItems(prefs?.toolbarHidden ?? []);
+              const hiddenSet = new Set(toolbarHidden);
+              return <>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {toolbarOrder.map((chip) => (
+                    <DraggableToolbarChip key={chip} theme={theme} chip={chip} order={toolbarOrder} on={!hiddenSet.has(chip)} disabled={!prefs}
+                      onToggle={() => updatePrefs((current) => ({ ...current, toolbarHidden: toggleToolbarItem(current.toolbarHidden, chip) }))}
+                      onReorder={(next) => updatePrefs((current) => ({ ...current, toolbarOrder: next }))} />
+                  ))}
+                </View>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingTop: 2 }}>
+                  {toolbarButtons.map((item) => {
+                    const on = !hiddenSet.has(item);
+                    return <Pressable key={item} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on}
+                      accessibilityLabel={`Toolbar ${toolbarItemLabels[item]}`} disabled={!prefs}
+                      onPress={() => updatePrefs((current) => ({ ...current, toolbarHidden: toggleToolbarItem(current.toolbarHidden, item) }))}
+                      style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1,
+                        opacity: !prefs ? 0.45 : 1,
+                        borderColor: on ? theme.colors.accent : theme.colors.border, backgroundColor: on ? theme.colors.surface2 : "transparent" }}>
+                      {on ? <Icon name="Check" size={font.sm} color={theme.colors.accent} /> : null}
+                      <Icon name={toolbarItemIcons[item]} size={font.sm} color={on ? theme.colors.foreground : theme.colors.foregroundMuted} />
+                      <Text style={{ color: on ? theme.colors.foreground : theme.colors.foregroundMuted, fontSize: font.sm }}>{toolbarItemLabels[item]}</Text>
+                    </Pressable>;
+                  })}
+                </View>
+              </>;
+            })()}
+          </View>
+        </View>
+      </SettingsCard>
+      <SettingsCard>
+        <SettingsSwitch label="Show button labels"
+          hint="Show text labels beside toolbar icons. Off leaves icon-only buttons with hover hints. Saved on this device only."
+          value={prefs ? prefs.toolbarLabels : true} disabled={!prefs}
+          onValueChange={(toolbarLabels) => updatePrefs((current) => ({ ...current, toolbarLabels }))} />
+      </SettingsCard>
+      <SettingsCard>
+        <SettingsAction label="Reset toolbar" hint="Restore all toolbar buttons, their default order, and button labels."
+          actionLabel="Reset toolbar"
+          disabled={!prefs || isToolbarDefault(prefs.toolbarOrder, prefs.toolbarHidden, prefs.toolbarLabels)}
+          onPress={() => updatePrefs((current) => ({ ...current, toolbarOrder: [], toolbarHidden: [], toolbarLabels: true }))} />
       </SettingsCard>
     </SettingsSection>
     <SettingsSection title="Groups">

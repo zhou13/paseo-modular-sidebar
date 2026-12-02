@@ -1050,3 +1050,20 @@ it("keeps group headers at a fixed height on hover and adjusts spacing for compa
   setDocument("preferences", { ...getDocument("preferences"), groupSpacing: "compact" });
   await waitFor(() => expect(screen.getByRole("button", { name: "Collapse In progress" }).style.height).toBe("20px"));
 });
+
+it("customizes toolbar visibility, order, and reset from the ⋯ menu", async () => {
+  show();
+  fireEvent.click(screen.getByRole("button", { name: "More options" }));
+  fireEvent.click(screen.getByRole("button", { name: "Customize toolbar" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Show Filters in toolbar" }));
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["filters"]));
+  expect(screen.queryByTestId("toolbar-chip-filters")).toBeNull();
+  fireEvent.click(screen.getByRole("checkbox", { name: "Show Back & forward in toolbar" }));
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["filters", "history"]));
+  expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Move Saved earlier" }));
+  await waitFor(() => expect(getDocument("preferences").toolbarOrder.slice(0, 3)).toEqual(["search", "saved", "filters"]));
+  fireEvent.click(screen.getByRole("button", { name: "Reset toolbar" }));
+  await waitFor(() => expect(getDocument("preferences")).toMatchObject({ toolbarHidden: [], toolbarOrder: [], toolbarLabels: true }));
+  expect(screen.getByTestId("toolbar-chip-filters")).toBeTruthy();
+});

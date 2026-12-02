@@ -150,3 +150,14 @@ it("changes group spacing between compact, normal, and relaxed on this device", 
   await waitFor(() => expect(getDocument("preferences").groupSpacing).toBe("relaxed"));
   view.unmount();
 });
+
+it("shows, hides, and resets toolbar buttons in plugin settings", async () => {
+  const view = settings();
+  fireEvent.click(screen.getByRole("checkbox", { name: "Toolbar Saved" }));
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["saved"]));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Toolbar Collapse all" }));
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["saved", "collapseAll"]));
+  fireEvent.click(screen.getByRole("button", { name: "Reset toolbar" }));
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual([]));
+  view.unmount();
+});

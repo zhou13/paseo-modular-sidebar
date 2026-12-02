@@ -13,7 +13,10 @@ import { sortLabels, sortModes, type SortMode } from "../shared/sort";
 import { groupByLabels, groupByModes, type GroupBy } from "../shared/grouping";
 import { Dropdown, MenuChoice } from "./dropdown";
 import { cardModeLabels, cardModes, type CardMode } from "../shared/cards";
-import { chipOrder, firstLineCount, moveChip, type ToolbarChip } from "../shared/toolbar";
+import {
+  chipOrder, firstLineCount, hiddenToolbarItems, isToolbarDefault, moveChip, shiftChip, toggleToolbarItem, toolbarButtons,
+  toolbarItemIcons, toolbarItemLabels, visibleChips, type ToolbarChip, type ToolbarItem,
+} from "../shared/toolbar";
 import { useDragDrop } from "./drag";
 import { HintBubble, useHint } from "./hint";
 import { Collapsible } from "./collapsible";
@@ -21,6 +24,30 @@ import { Collapsible } from "./collapsible";
 const CHIP_GAP = 4;
 
 export type { FilterOption } from "./filter-menu";
+export type ToolbarSettings = {
+  order: readonly string[];
+  hidden: readonly string[];
+  labels: boolean;
+  setOrder: (order: ToolbarChip[]) => void;
+  setHidden: (hidden: ToolbarItem[]) => void;
+  setLabels: (labels: boolean) => void;
+  reset: () => void;
+};
+
+function ToolbarCheckRow({ theme, label, accessibilityLabel = label, icon, checked, onPress, flex = false }: {
+  theme: Theme; label: string; accessibilityLabel?: string; icon?: string; checked: boolean; onPress: () => void; flex?: boolean;
+}) {
+  return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked }} aria-checked={checked}
+    accessibilityLabel={accessibilityLabel} onPress={onPress}
+    style={(state) => ({ flex: flex ? 1 : undefined, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 6,
+      backgroundColor: (state as { hovered?: boolean }).hovered ? theme.colors.surface2 : "transparent" })}>
+    <View style={{ width: font.md, alignItems: "center" }}>
+      {checked ? <Icon name="Check" size={font.md} color={theme.colors.accent} /> : null}
+    </View>
+    {icon ? <Icon name={icon} size={font.sm} color={checked ? theme.colors.foreground : theme.colors.foregroundMuted} /> : null}
+    <Text style={{ color: checked ? theme.colors.foreground : theme.colors.foregroundMuted, fontSize: font.sm, fontWeight: checked ? "600" : "400" }}>{label}</Text>
+  </Pressable>;
+}
 
 function Pill({ theme, label, icon, trailing, leading, iconOnly = false, accessibilityLabel = label, selected, disabled = false, onPress, style, hint }: {
   theme: Theme; label: string; icon?: string; trailing?: string; leading?: ReactNode; iconOnly?: boolean; accessibilityLabel?: string; selected: boolean;
@@ -74,8 +101,8 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
   collapseAll?: { collapse: boolean; disabled: boolean; onPress: () => void };
   // Back and forward through opened workspaces: the title each would open, or null when there is none.
   history?: { back: string | null; forward: string | null; goBack: () => void; goForward: () => void; keys?: { back: string; forward: string } };
-  // The chips' order and whether they show text, remembered on the device.
-  toolbar?: { order: readonly string[]; labels: boolean; setOrder: (order: ToolbarChip[]) => void; setLabels: (labels: boolean) => void };
+  // The toolbar's chip order, hidden items and button labels, remembered on the device.
+  toolbar?: ToolbarSettings;
   // Hosts running the plugin, when there are several: whose groups the sidebar uses.
   hostChoice?: { hosts: { id: string; label: string }[]; current: string | null; choose: (id: string) => void };
   icons?: ProjectIconStore; installationHostId?: string; labelColors?: LabelColorStore;
@@ -85,8 +112,14 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
   const [rowWidth, setRowWidth] = useState(0);
   // At most one dropdown is open; opening one closes the others.
   const [menu, setMenu] = useState<"filters" | "saved" | "view" | "group" | "sort" | "more" | null>(null);
-  const toggleMenu = (name: NonNullable<typeof menu>) => setMenu((open) => (open === name ? null : name));
-  const filtersOpen = menu === "filters";
+  const [customizingToolbar, setCustomizingToolbar] = useState(false);
+  const toggleMenu = (name: NonNullable<typeof menu>) => {
+    setCustomizingToolbar(false);
+    setMenu((open) => (open === name ? null : name));
+  };
+  const hiddenList = hiddenToolbarItems(toolbar?.hidden ?? []);
+  const hidden = new Set(hiddenList);
+  const filtersOpen = menu === "filters" && !hidden.has("filters");
   const [tab, setTab] = useState<FilterTab>("statuses");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ value: Organization; revision: string; id: string | null; name: string } | null>(null);
@@ -121,7 +154,10 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
   const filterCount = Object.values(criteria.filters).reduce((sum, values) => sum + values.length, 0);
   const labelsOn = toolbar?.labels ?? true;
   const order = chipOrder(toolbar?.order ?? []);
-  // Each chip by name; the toolbar draws them in the user's order. Hiding labels leaves just their icons.
+  const shownChips = visibleChips(order, hiddenList);
+  const showHistory = Boolean(history) && !hidden.has("history");
+  const showCollapseAll = Boolean(collapseAll) && !hidden.has("collapseAll");
+  // Each chip by name; the toolbar draws visible ones in the user's order. Hiding labels leaves just their icons.
   const chips: Record<ToolbarChip, ReactNode> = {
     search: <Pill theme={theme} label="Search" icon="Search" iconOnly={!labelsOn} accessibilityLabel={searchOpen ? "Hide search" : "Show search"}
       selected={searchOpen || criteria.query.trim().length > 0} onPress={() => setSearchOpen(!searchOpen)} />,
@@ -140,14 +176,14 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
     sort: <Pill theme={theme} label="Sort" icon="ArrowUpDown" iconOnly={!labelsOn} trailing="ChevronDown" accessibilityLabel={`Sort by, currently ${sortLabels[sort]}`}
       selected={menu === "sort"} disabled={sortDisabled} onPress={() => toggleMenu("sort")} />,
   };
-  // The chips in order, then Clear while a search or filter is active. As many as fit share the first line with the
+  // The visible chips in order, then Clear while a search or filter is active. As many as fit share the first line with the
   // icon buttons; the rest wrap below at the full width. Drag a chip onto another to reorder them.
   const showClear = Boolean(criteria.query.trim() || hasFilters(criteria.filters));
-  const items: (ToolbarChip | "clear")[] = [...order.filter((id) => chips[id]), ...(showClear ? ["clear" as const] : [])];
+  const items: (ToolbarChip | "clear")[] = [...shownChips.filter((id) => chips[id]), ...(showClear ? ["clear" as const] : [])];
   // Everything on one line when it fits beside all the icon buttons. Otherwise the line splits in two: back and forward
   // stay on the first line, and collapse and the ⋯ menu move to the end of the second.
   const chipWidths = items.map((id) => widths[id]);
-  const navWidth = history ? widths.nav : 0, toolsWidth = collapseAll || toolbar || openCardSettings || hostChoice ? widths.tools : 0;
+  const navWidth = showHistory ? widths.nav : 0, toolsWidth = showCollapseAll || toolbar || openCardSettings || hostChoice ? widths.tools : 0;
   const bothWidths = navWidth === undefined || toolsWidth === undefined ? undefined : navWidth + toolsWidth;
   const oneLine = firstLineCount(chipWidths, rowWidth, bothWidths, CHIP_GAP) === items.length;
   const fit = oneLine ? items.length : firstLineCount(chipWidths, rowWidth, navWidth, CHIP_GAP);
@@ -160,14 +196,14 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
       selected={false} onPress={() => { onChange({ query: "", filters: filtersSchema.parse({}) }); setSelectedId(null); setMenu(null); }} /></View>
     : <ChipSlot key={id} theme={theme} id={id} order={order} onReorder={toolbar?.setOrder} onLayout={measure(id)}>{chips[id]}</ChipSlot>;
   // Back and forward through opened workspaces; collapse or expand every group, and a ⋯ menu for the rest.
-  const navButtons = history ? <View onLayout={measure("nav")} style={{ flexDirection: "row", alignItems: "center", minHeight: 28 }}>
+  const navButtons = showHistory && history ? <View onLayout={measure("nav")} style={{ flexDirection: "row", alignItems: "center", minHeight: 28 }}>
     <IconButton theme={theme} label={history.back ? `Back to ${history.back}` : "Back"} icon="ArrowLeft" onPress={history.goBack} disabled={!history.back}
       hint={history.keys ? `${history.back ? `Back to ${history.back}` : "Back"} (${history.keys.back})` : undefined} />
     <IconButton theme={theme} label={history.forward ? `Forward to ${history.forward}` : "Forward"} icon="ArrowRight" onPress={history.goForward}
       disabled={!history.forward} hint={history.keys ? `${history.forward ? `Forward to ${history.forward}` : "Forward"} (${history.keys.forward})` : undefined} />
   </View> : null;
-  const toolButtons = collapseAll || toolbar || openCardSettings || hostChoice ? <View onLayout={measure("tools")} style={{ flexDirection: "row", alignItems: "center", minHeight: 28 }}>
-    {collapseAll ? <IconButton theme={theme} label={collapseAll.collapse ? "Collapse all groups" : "Expand all groups"}
+  const toolButtons = showCollapseAll || toolbar || openCardSettings || hostChoice ? <View onLayout={measure("tools")} style={{ flexDirection: "row", alignItems: "center", minHeight: 28 }}>
+    {showCollapseAll && collapseAll ? <IconButton theme={theme} label={collapseAll.collapse ? "Collapse all groups" : "Expand all groups"}
       icon={collapseAll.collapse ? "ChevronsDownUp" : "ChevronsUpDown"} onPress={collapseAll.onPress} disabled={collapseAll.disabled} /> : null}
     {toolbar || openCardSettings || hostChoice ? <IconButton theme={theme} label="More options" icon="Ellipsis"
       onPress={() => toggleMenu("more")} pressed={menu === "more"} /> : null}
@@ -182,7 +218,7 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
         filters={criteria.filters} onToggle={toggle} onSetTags={(tags) => onChange({ ...criteria, filters: { ...criteria.filters, tags } })}
         onClose={() => setMenu(null)} tags={tags} hosts={hosts} projects={projects} query={filterCountsQuery} icons={icons} installationHostId={installationHostId}
         labelColors={labelColors} />}</Dropdown>
-      <Dropdown theme={theme} open={menu === "saved"} label="Saved searches">{() => draft ? <View style={{ gap: 7, padding: 10 }}>
+      <Dropdown theme={theme} open={menu === "saved" && !hidden.has("saved")} label="Saved searches">{() => draft ? <View style={{ gap: 7, padding: 10 }}>
         <Field theme={theme} label="Search name" value={draft.name} onChangeText={(name) => { setDraft({ ...draft, name }); setError(null); }} />
         <ErrorText theme={theme} message={error} />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
@@ -207,11 +243,11 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
         {selected ? <MenuChoice theme={theme} label={`Rename or delete “${selected.name}”…`} accessibilityLabel="Manage saved search" icon="Pencil"
           disabled={disabled} onPress={() => begin(selected.id)} /> : null}
       </View>}</Dropdown>
-      {view ? <Dropdown theme={theme} open={menu === "view"} label="View" align="right">{() => <View style={{ padding: 4 }}>
+      {view ? <Dropdown theme={theme} open={menu === "view" && !hidden.has("view")} label="View" align="right">{() => <View style={{ padding: 4 }}>
         {cardModes.map((mode) => <MenuChoice key={mode} theme={theme} label={cardModeLabels[mode]} accessibilityLabel={`View ${cardModeLabels[mode]}`}
           selected={view.value === mode} disabled={!view.ready} onPress={() => { view.set(mode); setMenu(null); }} />)}
       </View>}</Dropdown> : null}
-      {onGroupByChange ? <Dropdown theme={theme} open={menu === "group"} label="Grouping" align="right">{() => <View style={{ padding: 4 }}>
+      {onGroupByChange ? <Dropdown theme={theme} open={menu === "group" && !hidden.has("group")} label="Grouping" align="right">{() => <View style={{ padding: 4 }}>
         {groupByModes.map((mode) => <MenuChoice key={mode} theme={theme} label={groupByLabels[mode]} accessibilityLabel={`Group by ${groupByLabels[mode]}`}
           selected={groupBy === mode} disabled={sortDisabled} onPress={() => { onGroupByChange(mode); setMenu(null); }} />)}
         {onNewGroup ? <>
@@ -219,26 +255,63 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
           <MenuChoice theme={theme} label="New group…" accessibilityLabel="New group" icon="Plus" onPress={() => { setMenu(null); onNewGroup(); }} />
         </> : null}
       </View>}</Dropdown> : null}
-      <Dropdown theme={theme} open={menu === "more"} label="More options" align="right">{() => <View style={{ padding: 4 }}>
+      <Dropdown theme={theme} open={menu === "more"} label={customizingToolbar ? "Customize toolbar" : "More options"} align="right">{() => customizingToolbar && toolbar ? <View style={{ padding: 6, minWidth: 236, gap: 2 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 6, paddingVertical: 4, gap: 8 }}>
+          <Text style={{ color: theme.colors.foreground, fontSize: font.sm, fontWeight: "600" }}>Customize toolbar</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            {!isToolbarDefault(order, hiddenList, labelsOn) ? <Pressable accessibilityRole="button" accessibilityLabel="Reset toolbar"
+              onPress={toolbar.reset} style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
+              <Text style={{ color: theme.colors.foregroundMuted, fontSize: font.xs }}>Reset</Text>
+            </Pressable> : null}
+            <Pressable accessibilityRole="button" accessibilityLabel="Done customizing toolbar"
+              onPress={() => { setCustomizingToolbar(false); setMenu(null); }} style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
+              <Text style={{ color: theme.colors.accent, fontSize: font.xs, fontWeight: "600" }}>Done</Text>
+            </Pressable>
+          </View>
+        </View>
+        {order.map((id, index) => <View key={id} style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+          <ToolbarCheckRow theme={theme} flex label={toolbarItemLabels[id]} accessibilityLabel={`Show ${toolbarItemLabels[id]} in toolbar`}
+            icon={toolbarItemIcons[id]} checked={!hidden.has(id)} onPress={() => toolbar.setHidden(toggleToolbarItem(hiddenList, id))} />
+          {([-1, 1] as const).map((dir) => {
+            const edge = dir === -1 ? index === 0 : index === order.length - 1;
+            return <Pressable key={dir} accessibilityRole="button" accessibilityLabel={`Move ${toolbarItemLabels[id]} ${dir === -1 ? "earlier" : "later"}`}
+              disabled={edge} onPress={() => toolbar.setOrder(shiftChip(order, id, dir))}
+              style={(state) => ({ padding: 5, borderRadius: 5, opacity: edge ? 0.3 : 1,
+                backgroundColor: (state as { hovered?: boolean }).hovered ? theme.colors.surface2 : "transparent" })}>
+              <Icon name={dir === -1 ? "ArrowLeft" : "ArrowRight"} size={font.sm} color={theme.colors.foregroundMuted} />
+            </Pressable>;
+          })}
+        </View>)}
+        <View style={{ height: 1, backgroundColor: theme.colors.border, marginVertical: 4 }} />
+        {toolbarButtons.map((id) => <ToolbarCheckRow key={id} theme={theme} label={toolbarItemLabels[id]}
+          accessibilityLabel={`Show ${toolbarItemLabels[id]} in toolbar`} icon={toolbarItemIcons[id]} checked={!hidden.has(id)}
+          onPress={() => toolbar.setHidden(toggleToolbarItem(hiddenList, id))} />)}
+        <View style={{ height: 1, backgroundColor: theme.colors.border, marginVertical: 4 }} />
+        <ToolbarCheckRow theme={theme} label="Show button labels" checked={labelsOn} onPress={() => toolbar.setLabels(!labelsOn)} />
+      </View> : <View style={{ padding: 4 }}>
         {hostChoice && hostChoice.hosts.length > 1 ? <>
           <Text style={{ color: theme.colors.foregroundMuted, fontSize: font.xs, paddingHorizontal: 10, paddingTop: 6, paddingBottom: 2 }}>Groups from</Text>
           {hostChoice.hosts.map((host) => <MenuChoice key={host.id} theme={theme} label={host.label} accessibilityLabel={`Groups from ${host.label}`}
             selected={hostChoice.current === host.id} onPress={() => { hostChoice.choose(host.id); setMenu(null); }} />)}
           {toolbar || openCardSettings ? <View style={{ height: 1, backgroundColor: theme.colors.border, marginVertical: 4 }} /> : null}
         </> : null}
-        {toolbar ? <MenuChoice theme={theme} label="Show button labels" selected={labelsOn}
-          onPress={() => { toolbar.setLabels(!labelsOn); setMenu(null); }} /> : null}
+        {toolbar ? <>
+          <MenuChoice theme={theme} label="Show button labels" selected={labelsOn}
+            onPress={() => { toolbar.setLabels(!labelsOn); setMenu(null); }} />
+          <MenuChoice theme={theme} label="Customize toolbar…" accessibilityLabel="Customize toolbar" icon="SlidersHorizontal"
+            onPress={() => setCustomizingToolbar(true)} />
+        </> : null}
         {toolbar && openCardSettings ? <View style={{ height: 1, backgroundColor: theme.colors.border, marginVertical: 4 }} /> : null}
         {openCardSettings ? <MenuChoice theme={theme} label="Plugin settings…" accessibilityLabel="Plugin settings" icon="Settings"
           onPress={() => { setMenu(null); openCardSettings(); }} /> : null}
       </View>}</Dropdown>
-      <Dropdown theme={theme} open={menu === "sort"} label="Sort order" align="right">{() => <View style={{ padding: 4 }}>
+      <Dropdown theme={theme} open={menu === "sort" && !hidden.has("sort")} label="Sort order" align="right">{() => <View style={{ padding: 4 }}>
         {sortModes.map((mode) => <MenuChoice key={mode} theme={theme} label={sortLabels[mode]} accessibilityLabel={`Sort by ${sortLabels[mode]}`}
           selected={sort === mode} disabled={sortDisabled} onPress={() => { onSortChange(mode); setMenu(null); }} />)}
       </View>}</Dropdown>
     </View>
     {/* The search box slides open and shut like a group; its gap above slides with it, so nothing jumps. */}
-    <Collapsible open={searchOpen}>{() => <View style={{ paddingTop: 7 }}>
+    <Collapsible open={searchOpen && !hidden.has("search")}>{() => <View style={{ paddingTop: 7 }}>
       <TextInput accessibilityLabel="Search workspaces" placeholder="Search name, tag, PR or issue #"
         placeholderTextColor={theme.colors.foregroundMuted} autoFocus value={criteria.query}
         onChangeText={(query) => onChange({ ...criteria, query })} autoCorrect={false} autoCapitalize="none"

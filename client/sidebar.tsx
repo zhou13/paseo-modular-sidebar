@@ -13,7 +13,7 @@ import { GroupEditor, groupPath, RenameEditor, WorkspaceEditor, type Save } from
 import { useWorkspaceIndex, type WorkspaceIndex } from "./workspace-index";
 import type { IndexEvent } from "../shared/workspace-index";
 import { exactTag, facetKeys, filtersSchema, hasFilters, matchesFilters, prFilters, statuses, tagName, type FilterOptionIds } from "../shared/search";
-import { SearchToolbar } from "./search-toolbar";
+import { SearchToolbar, type ToolbarSettings } from "./search-toolbar";
 import { useQueuedSave } from "./queued-save";
 import { useBracketShortcuts } from "./paseo-shortcuts";
 import type { GithubLink } from "../shared/organization";
@@ -42,7 +42,6 @@ import { Collapsible, TurningChevron } from "./collapsible";
 import { backgroundBehind, historyShortcutLabel, hostBadge, isElectron, onHistoryInput, readHostAppearance, readLocalHostIds } from "./web";
 import { detectedStatus, workspaceEntry } from "../shared/workspace-entry";
 import type { PluginWorkspaceSnapshot } from "@getpaseo/plugin";
-import type { ToolbarChip } from "../shared/toolbar";
 import { useWorkspaceHistory } from "./history";
 import { fileNewWorkspaces, GROUP_METADATA_KEY } from "../shared/new-workspace-group";
 import { identityText, isDarkSurface, tagGroupColor, type IdentityColor } from "../shared/identity-colors";
@@ -236,9 +235,11 @@ export function OrganizerSidebar(props: PluginSidebarViewProps & { index: Worksp
     canSort={Boolean(prefs)}
     setSort={(sort) => updatePrefs((values) => ({ ...values, sort }))}
     hostChoice={hostChoice}
-    toolbar={prefs ? { order: prefs.toolbarOrder, labels: prefs.toolbarLabels,
+    toolbar={prefs ? { order: prefs.toolbarOrder, hidden: prefs.toolbarHidden, labels: prefs.toolbarLabels,
       setOrder: (toolbarOrder) => updatePrefs((values) => ({ ...values, toolbarOrder })),
-      setLabels: (toolbarLabels) => updatePrefs((values) => ({ ...values, toolbarLabels })) } : undefined}
+      setHidden: (toolbarHidden) => updatePrefs((values) => ({ ...values, toolbarHidden })),
+      setLabels: (toolbarLabels) => updatePrefs((values) => ({ ...values, toolbarLabels })),
+      reset: () => updatePrefs((values) => ({ ...values, toolbarOrder: [], toolbarHidden: [], toolbarLabels: true })) } : undefined}
     stickyHeaders={prefs ? prefs.stickyHeaders : true}
     groupColorFill={prefs ? prefs.groupColorFill : "group"}
     groupSpacing={prefs ? prefs.groupSpacing : "normal"}
@@ -251,7 +252,7 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
   settings: ReadySettings; runtime: IndexEvent | null; collapsed: string[]; toggleCollapsed: (id: string) => void;
   setCollapsed: (ids: string[], collapse: boolean) => void;
   sort: SortMode; setSort: (sort: SortMode) => void; canSort: boolean; groupBy: GroupBy; setGroupBy: (groupBy: GroupBy) => void;
-  toolbar?: { order: readonly string[]; labels: boolean; setOrder: (order: ToolbarChip[]) => void; setLabels: (labels: boolean) => void };
+  toolbar?: ToolbarSettings;
   hostChoice?: { hosts: { id: string; label: string }[]; current: string | null; choose: (id: string) => void };
   stickyHeaders: boolean; groupColorFill: GroupColorFill; groupSpacing: GroupSpacing;
   canCollapse: boolean; displayError: string | null; index: WorkspaceIndex; icons?: ProjectIconStore; labelColors?: LabelColorStore; card: CardConfig; openCardSettings?: () => void;

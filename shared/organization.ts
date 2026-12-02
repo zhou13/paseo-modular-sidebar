@@ -93,8 +93,10 @@ export const organization = defineSettings({ id: "organization", scope: "host", 
   migrate: (values) => organizationSchema.parse(values) });
 export const preferencesSchema = z.object({ collapsed: z.array(z.string()).default([]), sort: z.enum(sortModes).catch("manual").default("manual"),
   titleLines: z.enum(titleLineOptions).catch("2").default("2"), groupBy: z.enum(groupByModes).catch("groups").default("groups"),
-  // The toolbar chips' order (normalized with chipOrder) and whether they show text beside their icons.
-  toolbarOrder: z.array(z.string()).catch([]).default([]), toolbarLabels: z.boolean().catch(true).default(true),
+  // The toolbar chips' order (normalized with chipOrder), hidden items, and whether chips show text beside their icons.
+  toolbarOrder: z.array(z.string()).catch([]).default([]),
+  toolbarHidden: z.array(z.string()).catch([]).default([]),
+  toolbarLabels: z.boolean().catch(true).default(true),
   // Group headers stay at the top of the list while their workspaces scroll beneath them.
   stickyHeaders: z.boolean().catch(true).default(true),
   // In the desktop app, PR and issue links open as a Paseo browser tab in their workspace rather than the default browser.
@@ -106,8 +108,8 @@ export const preferencesSchema = z.object({ collapsed: z.array(z.string()).defau
   // Group header height, row padding, and gap between groups.
   groupSpacing: z.enum(groupSpacingModes).catch("normal").default("normal") });
 // Choices kept on each device: collapsed groups, sort, grouping, title lines, the toolbar, sticky headers and links.
-// Version 2 added the picked sidebar host, 3 group color fill, 4 group spacing; older documents gain the defaults.
-export const preferences = defineSettings({ id: "preferences", scope: "device", version: 4, schema: preferencesSchema,
+// Version 2 added the picked sidebar host, 3 group color fill, 4 group spacing, 5 hidden toolbar items; older documents gain the defaults.
+export const preferences = defineSettings({ id: "preferences", scope: "device", version: 5, schema: preferencesSchema,
   migrate: (values) => preferencesSchema.parse(values) });
 
 export function workspaceKey(hostId: string, id: string): string { return JSON.stringify([hostId, id]); }
