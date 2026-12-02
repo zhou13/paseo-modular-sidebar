@@ -39,6 +39,6 @@ it("shows Paseo's detected PR, its status and git status for workspaces on other
   render(<OrganizerSidebar theme={theme} layout={{ compact: false, platform: "web" }} index={makeIndex()} remoteWorkspaces={createRemoteWorkspaces(() => mini.paseo)}
     active={{ workspace: null, agent: null }} navigation={{ openWorkspace: vi.fn(), openAgent: vi.fn(), openTerminal: vi.fn(), openProject: vi.fn() }} dismiss={vi.fn()} />);
   await waitFor(() => expect(screen.getByRole("link", { name: "Open PR o/r#9001" })).toBeTruthy());
-  expect(screen.getByLabelText("PR 9001").textContent).toBe("9001passed");
+  expect(screen.getByLabelText("PR 9001").textContent).toBe("#9001passed");
   expect(screen.getByLabelText("Uncommitted changes")).toBeTruthy();
 });

@@ -50,11 +50,17 @@ export function palette(theme: Theme) {
   };
 }
 
-// A PR's or issue's icon and color for its state, shared by rows, the details panel and Edit details.
-export function linkLook(kind: CardLink["kind"], state: GithubState | undefined, theme: Theme): { icon: string; color: string } {
+// Approved open PR icon in Lucide's 24x24 stroke style: a PR with a checkmark in the top-right corner.
+export const PR_APPROVED_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><line x1="6" y1="9" x2="6" y2="21"/><circle cx="18" cy="18" r="3"/><path d="M18 12v3"/><path d="m14 6.5 2.5 2.5L21 4.5"/></svg>';
+
+// A PR's or issue's icon and color for its state (and approval), shared by rows, the details panel and Edit details.
+export function linkLook(kind: CardLink["kind"], state: GithubState | undefined, theme: Theme, review?: string | null): { icon: string; svg?: string; color: string } {
   const { muted, identity } = palette(theme);
   const color = state === "open" ? identity("emerald") : state === "merged" ? identity("violet")
     : state === "closed" ? (kind === "issue" ? identity("violet") : identity("red")) : kind === "issue" ? identity("pink") : state === "draft" ? muted : identity("indigo");
+  if (kind === "pr" && state === "open" && review === "approved") {
+    return { icon: "git-pull-request-approved", svg: PR_APPROVED_SVG, color };
+  }
   const icon = kind === "issue" ? (state === "closed" ? "circle-check" : "circle-dot")
     : state === "merged" ? "git-merge" : state === "closed" ? "git-pull-request-closed" : state === "draft" ? "git-pull-request-draft" : "git-pull-request";
   return { icon, color };
@@ -63,9 +69,9 @@ export function linkLook(kind: CardLink["kind"], state: GithubState | undefined,
 function linkPieces(link: CardLink, theme: Theme, full: boolean): Piece[] {
   const { muted } = palette(theme);
   const state = link.state ?? "unknown";
-  const { icon, color: stateColor } = linkLook(link.kind, link.state, theme);
+  const { icon, svg, color: stateColor } = linkLook(link.kind, link.state, theme, link.review);
   const word = state === "merged" ? "Merged" : state === "closed" ? "Closed" : state === "draft" ? "Draft" : full && state === "open" ? "Open" : null;
-  const pieces: Piece[] = [{ icon, text: `${full ? `${link.repository}#` : ""}${link.number}${word ? ` ${word}` : ""}`, color: stateColor }];
+  const pieces: Piece[] = [{ icon, svg, text: `${full ? link.repository : ""}#${link.number}${word ? ` ${word}` : ""}`, color: stateColor }];
   const checks = link.checks;
   if (checks === "success") pieces.push({ icon: "circle-check", text: "passed", color: theme.colors.statusSuccess });
   else if (checks === "failure") pieces.push({ icon: "circle-x", text: "failed", color: theme.colors.statusDanger });

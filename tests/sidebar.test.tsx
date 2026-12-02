@@ -87,9 +87,9 @@ it("renders multiline subtitles, tags and each PR and issue link", () => {
 });
 it("shows each GitHub link like Paseo's list: number, state when not open, and CI result", () => {
   show();
-  expect(screen.getByLabelText("PR 412").textContent).toBe("412passed");
-  expect(screen.getByLabelText("PR 427").textContent).toBe("427 Draftrunning");
-  expect(screen.getByLabelText("Issue 385").textContent).toBe("385 Closed");
+  expect(screen.getByLabelText("PR 412").textContent).toBe("#412passed");
+  expect(screen.getByLabelText("PR 427").textContent).toBe("#427 Draftrunning");
+  expect(screen.getByLabelText("Issue 385").textContent).toBe("#385 Closed");
 });
 it("finds a workspace inside collapsed nested groups by an issue number", () => {
   show();

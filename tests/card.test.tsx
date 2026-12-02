@@ -6,7 +6,7 @@ import { sampleCard } from "../client/card-sample";
 import { cardFields, cardPresets, type CardField } from "../shared/cards";
 import { theme } from "../preview/host";
 import { WORKING_GLOW } from "../client/motion";
-import { linkLook } from "../client/card-fields";
+import { linkLook, PR_APPROVED_SVG } from "../client/card-fields";
 import { blend, raise } from "../shared/group-colors";
 
 const draw = (fields: readonly CardField[], extra: Partial<Parameters<typeof WorkspaceCardView>[0]> = {}) =>
@@ -24,7 +24,7 @@ it("draws every field of the Full card", () => {
   expect(screen.getByLabelText("Folder").textContent).toBe("~/code/better-paseo/.worktrees/tasks-board");
   expect(screen.getAllByLabelText(/^Label /).map((chip) => chip.textContent)).toEqual(["frontend", "p1", "board"]);
   expect(screen.getByLabelText("Subtasks").textContent).toBe("2 running, 1 done");
-  expect(screen.getByLabelText("PR 42").textContent).toBe("42passed");
+  expect(screen.getByLabelText("PR 42").textContent).toBe("#42passed");
   expect(screen.getByText("Match the desktop ring, then hand off to review.")).toBeTruthy();
   expect(screen.getByLabelText(/^Running for 12m 3\ds$/)).toBeTruthy();
   expect(screen.getByLabelText("Last activity now")).toBeTruthy();
@@ -193,7 +193,7 @@ it("shows the host only when the Host field is on, as an icon alone when Paseo's
 it("underlines a link while the pointer is on it, so it reads as clickable", () => {
   draw(cardFields, { onOpenLink: vi.fn() });
   const link = screen.getByRole("link", { name: "Open PR example/better-paseo#42" });
-  const number = [...link.querySelectorAll("div[dir]")].find((node) => node.textContent === "42") as HTMLElement;
+  const number = [...link.querySelectorAll("div[dir]")].find((node) => node.textContent === "#42") as HTMLElement;
   expect(getComputedStyle(number).textDecorationLine || number.style.textDecorationLine).not.toContain("underline");
   fireEvent.pointerEnter(link, { pointerType: "mouse" });
   expect(getComputedStyle(number).textDecorationLine || number.style.textDecorationLine).toContain("underline");
@@ -284,4 +284,10 @@ it("lets a colored group's tint show through a hovered or open row", () => {
   // Without a backdrop the theme's own colors are used.
   draw([], { active: true });
   expect(screen.getByTestId("workspace-row").style.backgroundColor).toBe(toRgb(theme.colors.surface2));
+});
+
+it("uses a checkmark PR icon for approved open PRs", () => {
+  expect(linkLook("pr", "open", theme, "approved")).toMatchObject({ icon: "git-pull-request-approved", svg: PR_APPROVED_SVG });
+  expect(linkLook("pr", "open", theme, null).icon).toBe("git-pull-request");
+  expect(linkLook("pr", "merged", theme, "approved").icon).toBe("git-merge");
 });

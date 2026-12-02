@@ -30,6 +30,7 @@ export const previewIcons: Record<string, [string, Record<string, string>][]> = 
   "bot": [["path",{"d":"M12 8V4H8"}],["rect",{"width":"16","height":"12","x":"4","y":"8","rx":"2"}],["path",{"d":"M2 14h2"}],["path",{"d":"M20 14h2"}],["path",{"d":"M15 13v2"}],["path",{"d":"M9 13v2"}]],
   "git-branch": [["path",{"d":"M15 6a9 9 0 0 0-9 9V3"}],["circle",{"cx":"18","cy":"6","r":"3"}],["circle",{"cx":"6","cy":"18","r":"3"}]],
   "git-pull-request": [["circle",{"cx":"18","cy":"18","r":"3"}],["circle",{"cx":"6","cy":"6","r":"3"}],["path",{"d":"M13 6h3a2 2 0 0 1 2 2v7"}],["line",{"x1":"6","x2":"6","y1":"9","y2":"21"}]],
+  "git-pull-request-approved": [["circle",{"cx":"6","cy":"6","r":"3"}],["line",{"x1":"6","x2":"6","y1":"9","y2":"21"}],["circle",{"cx":"18","cy":"18","r":"3"}],["path",{"d":"M18 12v3"}],["path",{"d":"m14 6.5 2.5 2.5L21 4.5"}]],
   "circle-check": [["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m16 9-5.5 5.5L8 12"}]],
   "circle-x": [["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m15 9-6 6"}],["path",{"d":"m9 9 6 6"}]],
   "loader-circle": [["path",{"d":"M21 12a9 9 0 1 1-6.219-8.56"}]],
