@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CardSettingsScreen } from "../client/card-settings";
 import { OrganizerSidebar } from "../client/sidebar";
-import { getDocument, makeIndex, openedLinks, resetHost, theme } from "../preview/host";
+import { getDocument, makeIndex, openedLinks, resetHost, setWorkspaces, theme, workspace } from "../preview/host";
 
 beforeEach(resetHost);
 const settings = () => render(<CardSettingsScreen theme={theme} layout={{ compact: false, platform: "web" }} />);
@@ -38,7 +38,14 @@ it("saves labels shown, title lines per device, phone mode, and resets only row 
   expect(getDocument("cards").minimalOnPhones).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Reset rows" }));
   fireEvent.click(screen.getByRole("button", { name: "Confirm reset" }));
-  await waitFor(() => expect(getDocument("cards")).toEqual({ mode: "custom", custom: { fields: expect.any(Array), labelLimit: "3" }, minimalOnPhones: false }));
+  await waitFor(() => expect(getDocument("cards")).toEqual({
+    mode: "custom",
+    custom: {
+      fields: expect.any(Array), labelLimit: "3", rowCount: 4, fieldRows: {}, fieldAlign: {},
+      fieldOrder: [], fieldFormats: {}, leadingIcon: true, activeHighlight: "border",
+    },
+    minimalOnPhones: false,
+  }));
   await waitFor(() => expect(getDocument("preferences").titleLines).toBe("2"));
   expect(getDocument("preferences").collapsed).toEqual([]);
 });
@@ -160,4 +167,78 @@ it("shows, hides, and resets toolbar buttons in plugin settings", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Reset toolbar" }));
   await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual([]));
   view.unmount();
+});
+
+it("configures Compact fill highlight, left/right drag layout (including Title), and automatic field format cards", async () => {
+  const view = settings();
+  expect(screen.getByLabelText("Host dev-box")).toBeTruthy();
+  expect(screen.getByTestId("field-config-host")).toBeTruthy();
+  expect(screen.getByTestId("field-config-labels")).toBeTruthy();
+  expect(screen.getByTestId("active-outline")).toBeTruthy();
+  expect(screen.getByTestId("row-layout-line-1-left").contains(screen.getByTestId("row-field-chip-title"))).toBe(true);
+  // Toggling Host off removes it from preview and hides its config card.
+  fireEvent.click(screen.getByRole("checkbox", { name: "Host" }));
+  await waitFor(() => expect(screen.queryByLabelText("Host dev-box")).toBeNull());
+  expect(screen.queryByTestId("field-config-host")).toBeNull();
+  // Switch to Compact 1-line preset (Fill active highlight, icon-only PR, dot-only Host).
+  fireEvent.click(screen.getByRole("radio", { name: "View Compact" }));
+  await waitFor(() => expect(getDocument("cards").mode).toBe("compact"));
+  expect(checked("radio", "Active row highlight Fill")).toBe("true");
+  expect(screen.queryByTestId("active-outline")).toBeNull();
+  expect(screen.queryByTestId("field-config-labels")).toBeNull();
+  expect(screen.getByTestId("field-config-title")).toBeTruthy();
+  expect(screen.getByTestId("field-config-links")).toBeTruthy();
+  expect(screen.getByTestId("field-config-host")).toBeTruthy();
+  expect(screen.getByTestId("field-format-template-links").textContent).toBe("{pr_icon}");
+  // Enable Number & CI icon and drag CI icon before PR icon.
+  fireEvent.click(screen.getByRole("checkbox", { name: "Linked PRs and issues part Number" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Linked PRs and issues part CI icon" }));
+  await waitFor(() => expect(screen.getByTestId("field-format-template-links").textContent).toBe("{pr_icon} {pr_link} {ci_icon}"));
+  const ciPart = screen.getByTestId("field-part-links-ci_icon");
+  fireEvent.dragStart(ciPart);
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  const prIconPart = screen.getByTestId("field-part-links-pr_icon");
+  vi.spyOn(prIconPart, "getBoundingClientRect").mockReturnValue({ top: 0, height: 24, left: 0, width: 100 } as DOMRect);
+  for (const make of [createEvent.dragOver, createEvent.drop]) {
+    const event = make(prIconPart);
+    Object.defineProperty(event, "clientX", { value: 10 });
+    fireEvent(prIconPart, event);
+  }
+  fireEvent.dragEnd(ciPart);
+  await waitFor(() => expect(getDocument("cards").custom.fieldFormats.links).toEqual(["ci_icon", "pr_icon", "pr_number"]));
+  // Resetting a field resets only its own format, keeping its row placement.
+  fireEvent.click(screen.getByRole("button", { name: "Reset Linked PRs and issues format" }));
+  await waitFor(() => expect(getDocument("cards").custom.fieldFormats.links).toBeUndefined());
+  expect(getDocument("cards").custom.fieldRows.links).toBe(1);
+  // Drag Title to Line 1 Right.
+  const titleChip = screen.getByTestId("row-field-chip-title");
+  fireEvent.dragStart(titleChip);
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  const line1Right = screen.getByTestId("row-layout-line-1-right");
+  for (const make of [createEvent.dragOver, createEvent.drop]) fireEvent(line1Right, make(line1Right));
+  fireEvent.dragEnd(titleChip);
+  await waitFor(() => expect(getDocument("cards").custom.fieldAlign.title).toBe("right"));
+  view.unmount();
+});
+
+it("shows Hide local and Host format parts only when the Host field is enabled", async () => {
+  localStorage.setItem("@paseo:daemon-registry", JSON.stringify([
+    { serverId: "m5-pro", connections: [{ id: "direct:127.0.0.1:6767", type: "direct", endpoint: "127.0.0.1:6767" }] },
+    { serverId: "hyperpod-h100-01", connections: [{ id: "relay", type: "relay", endpoint: "https://relay.paseo.sh" }] },
+  ]));
+  setWorkspaces([
+    workspace("local-job", "Mac task", { hostId: "m5-pro" }),
+    workspace("remote-job", "H100 training", { hostId: "hyperpod-h100-01" }),
+  ]);
+  const view = settings();
+  expect((screen.getByRole("switch", { name: "Hide local" }) as HTMLInputElement).checked).toBe(true);
+  fireEvent.click(screen.getByRole("switch", { name: "Hide local" }));
+  await waitFor(() => expect(getDocument("preferences").hideLocalHost).toBe(false));
+  view.unmount();
+  const sidebar = render(<OrganizerSidebar theme={theme} layout={{ compact: false, platform: "web" }} index={makeIndex({ hostId: "hyperpod-h100-01" })}
+    active={{ workspace: null, agent: null }} navigation={{ openWorkspace: vi.fn(), openAgent: vi.fn(), openTerminal: vi.fn(), openProject: vi.fn() }} dismiss={vi.fn()} />);
+  expect(screen.getByLabelText("Host m5-pro").textContent).toBe("m5-pro");
+  expect(screen.getByLabelText("Host hyperpod-h100-01").textContent).toBe("hyperpod-h100-01");
+  sidebar.unmount();
+  localStorage.clear();
 });

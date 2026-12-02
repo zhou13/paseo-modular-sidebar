@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 
-export type DragPayload = { kind: "workspace"; key: string; bucket: string } | { kind: "group"; id: string } | { kind: "chip"; id: string };
+export type DragPayload =
+  | { kind: "workspace"; key: string; bucket: string }
+  | { kind: "group"; id: string }
+  | { kind: "chip"; id: string }
+  | { kind: "cardField"; field: string }
+  | { kind: "fieldPart"; field: string; part: string };
 export type DropPosition = "before" | "after" | "inside";
 
 type Listener = () => void;

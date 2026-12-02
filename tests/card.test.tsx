@@ -288,3 +288,60 @@ it("uses a checkmark PR icon for approved open PRs", () => {
   expect(linkLook("pr", "open", theme, null).icon).toBe("git-pull-request");
   expect(linkLook("pr", "merged", theme, "approved").icon).toBe("git-merge");
 });
+
+it("draws a compact 1-line row with chosen fields beside the title and omits the leading icon when disabled", () => {
+  draw(["host", "links", "branch", "labels"], {
+    rowCount: 1,
+    fieldRows: { host: 1, links: 1 },
+    fieldOrder: ["links", "host"],
+    fieldFormats: { links: ["pr_icon"], host: ["dot"] },
+    leadingIcon: false,
+    active: true,
+    activeHighlight: "fill",
+  });
+  expect(screen.queryByText("ICON")).toBeNull();
+  // Active highlight "fill" uses the raised background without the accent border or marker.
+  expect(screen.queryByTestId("active-outline")).toBeNull();
+  expect(screen.queryByTestId("active-marker")).toBeNull();
+  // Host shown as color dot only, PR shown as icon only (no number or CI text).
+  const host = screen.getByLabelText("Host dev-box");
+  expect(host.textContent).toBe("");
+  const pr = screen.getByRole("link", { name: "Open PR example/better-paseo#42" });
+  expect(pr.textContent).toBe("");
+  // Links appears before Host inside the right slot per fieldOrder.
+  const rightSlot = screen.getByTestId("row-1-right");
+  const children = [...rightSlot.children];
+  expect(children[0].contains(pr)).toBe(true);
+  expect(children[1].contains(host)).toBe(true);
+  // Fields assigned to lines 2 and 3 are hidden when rowCount is 1.
+  expect(screen.queryByLabelText("Branch")).toBeNull();
+  expect(screen.queryByLabelText("Labels")).toBeNull();
+});
+
+it("places fields on the left or right of any line and respects custom field part ordering", () => {
+  draw(["host", "branch", "links"], {
+    rowCount: 2,
+    fieldRows: { host: 1, branch: 2, links: 2 },
+    fieldAlign: { host: "left", branch: "left", links: "right" },
+    fieldOrder: ["host", "title"],
+    fieldFormats: { links: ["ci_text", "pr_number"] },
+  });
+  expect(screen.getByTestId("row-1-left").contains(screen.getByLabelText("Host dev-box"))).toBe(true);
+  expect(screen.getByTestId("row-2-split")).toBeTruthy();
+  const pr = screen.getByLabelText("PR 42");
+  expect(screen.getByTestId("row-2-right").contains(pr)).toBe(true);
+  expect(pr.textContent).toBe("passed#42");
+});
+
+it("lifts the active fill highlight from the sidebar's real surface using only theme colors", () => {
+  const toRgb = (color: string) => { const probe = document.createElement("div"); probe.style.backgroundColor = color; return probe.style.backgroundColor; };
+  // When the sidebar background matches surface0 (even in rgb() form from getComputedStyle), active uses theme.colors.surface2 directly.
+  const onSurface0 = draw(["host"], { active: true, activeHighlight: "fill", surfaceBackground: toRgb(theme.colors.surface0) });
+  expect(screen.getByTestId("workspace-row").style.backgroundColor).toBe(toRgb(theme.colors.surface2));
+  onSurface0.unmount();
+  // Even when the sidebar background is surface2 itself, the active fill steps by the theme's surface0 -> surface2 delta.
+  draw(["host"], { active: true, activeHighlight: "fill", surfaceBackground: theme.colors.surface2 });
+  const row = screen.getByTestId("workspace-row");
+  expect(row.style.backgroundColor).not.toBe(toRgb(theme.colors.surface2));
+  expect(row.style.backgroundColor).toBe(toRgb(blend(theme.colors.surface2, [raise(theme.colors.surface0, theme.colors.surface2, theme.colors.foreground)!])));
+});

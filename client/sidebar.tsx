@@ -24,7 +24,7 @@ import { githubStatusLabel, type GithubStatus } from "../shared/github-status";
 import { font } from "./typography";
 import { formatActivity, lastActivityAt, runTimes } from "../shared/activity";
 import { agentLabels } from "../shared/agent-labels";
-import { cards, defaultCardSettings, effectiveCard, type CardField, type CardMode, type LabelLimit, type TitleLines } from "../shared/cards";
+import { cards, defaultCardSettings, effectiveCard, type CardMode } from "../shared/cards";
 import { copyText, Icon, useToast } from "@getpaseo/plugin/client/ui";
 import { WorkspaceCardView, type CardLink, type CardModel } from "./card";
 import { noWorkspaceAgents, useAgentsByWorkspace, useProviderCatalog, type WorkspaceAgents } from "./agents";
@@ -65,7 +65,7 @@ type ResolveLinks = (input: { hostId: string; workspaceId: string; numbers: numb
 type Editor = { kind: "group"; group?: Group; parentId: string | null } | { kind: "workspace"; key: string; title: string }
   | { kind: "rename"; reference: WorkspaceRef; title: string; defaultName: string } | null;
 
-type CardConfig = { fields: ReadonlySet<CardField>; labelLimit: LabelLimit; titleLines: TitleLines };
+type CardConfig = ReturnType<typeof effectiveCard>;
 type WorkspaceDrag = Extract<DragPayload, { kind: "workspace" }>;
 type RowDrop = (key: string, bucket: string, groupId: string | null | undefined, payload: WorkspaceDrag, position: DropPosition) => void;
 
@@ -82,7 +82,7 @@ function WithAgent({ agent, hostId, children }: { agent: AgentRef; hostId: strin
   return <>{children(snapshot ? { ...agentLabels(catalog, snapshot), modelId: snapshot.model, status: snapshot.status } : null)}</>;
 }
 
-const WorkspaceRow = memo(function WorkspaceRow({ reference, theme, navigation, active, now, details, detectedLinks, git, github, hostLabel, hostColor, card, rowPaddingY, rowMarginY, icons, installationHostId, labelList, setEditor, openInBrowser, rowRef, backdrop, main, running, done, failed, bucket, groupId, ownGroups, manual, busy, onDropRow }: WorkspaceAgents & {
+const WorkspaceRow = memo(function WorkspaceRow({ reference, theme, navigation, active, now, details, detectedLinks, git, github, hostLabel, hostColor, card, rowPaddingY, rowMarginY, icons, installationHostId, labelList, setEditor, openInBrowser, rowRef, backdrop, surfaceBackground, main, running, done, failed, bucket, groupId, ownGroups, manual, busy, onDropRow }: WorkspaceAgents & {
   reference: WorkspaceRef; theme: Theme; navigation: PluginSidebarViewProps["navigation"]; active: boolean; now: number;
   details: ReturnType<typeof emptyDetails>; detectedLinks: ReturnType<typeof mergeLinks>; git: CardModel["git"]; hostLabel?: string;
   hostColor: IdentityColor | null;
@@ -95,6 +95,8 @@ const WorkspaceRow = memo(function WorkspaceRow({ reference, theme, navigation, 
   rowRef?: (node: unknown) => void;
   // The solid color under the row inside a colored group.
   backdrop?: string;
+  // The measured background of the sidebar list, so active fill stays distinct on every theme.
+  surfaceBackground?: string;
 }) {
   const workspace = useWorkspace(reference);
   const toast = useToast();
@@ -140,8 +142,11 @@ const WorkspaceRow = memo(function WorkspaceRow({ reference, theme, navigation, 
     timer: runTimes(workspace, now), lastActivity: activityAt === null ? null : formatActivity(activityAt, now),
   };
   const render = (agent: CardModel["agent"]) => <WorkspaceCardView theme={theme} model={{ ...base, agent }} fields={card.fields}
-    labelLimit={card.labelLimit} titleLines={card.titleLines} rowPaddingY={rowPaddingY} rowMarginY={rowMarginY} active={active}
-    nodeRef={nodeRef} observeVisibility backdrop={backdrop} dropLine={dnd.position === "inside" ? null : dnd.position}
+    labelLimit={card.labelLimit} titleLines={card.titleLines} rowCount={card.rowCount} fieldRows={card.fieldRows}
+    fieldAlign={card.fieldAlign} fieldOrder={card.fieldOrder} fieldFormats={card.fieldFormats}
+    leadingIcon={card.leadingIcon} activeHighlight={card.activeHighlight}
+    rowPaddingY={rowPaddingY} rowMarginY={rowMarginY} active={active}
+    nodeRef={nodeRef} observeVisibility backdrop={backdrop} surfaceBackground={surfaceBackground} dropLine={dnd.position === "inside" ? null : dnd.position}
     projectIcon={<ProjectIconView project={workspace.project} store={icons} installationHostId={installationHostId} size={font.md} color={theme.colors.foregroundMuted} />}
     onOpen={() => navigation.openWorkspace(reference)}
     actions={{
@@ -451,6 +456,7 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
       decide: (payload, ratio) => {
         if (busy) return null;
         if (payload.kind === "workspace") return "inside";
+        if (payload.kind !== "group") return null;
         if (!group) return "inside";
         if (payload.id === group.id || descendants(value.groups, payload.id).has(group.id)) return null;
         return ratio < 0.3 ? "before" : ratio > 0.7 ? "after" : "inside";
@@ -460,6 +466,7 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
           commit(placeWorkspace(value, payload.key, { groupId: id, siblings: members(id).map((ref) => ref.key), before: null }));
           return;
         }
+        if (payload.kind !== "group") return;
         if (!group || position === "inside") { commit(placeGroup(value, payload.id, { parentId: id, before: null })); return; }
         const siblings = value.groups.filter((item) => item.parentId === group.parentId && item.id !== payload.id).map((item) => item.id);
         const before = position === "before" ? group.id : siblings[siblings.indexOf(group.id) + 1] ?? null;
@@ -481,7 +488,7 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
         hostLabel={hosts.length > 1 && showHostOnRow(hideLocalHost, isLocalHost(ref.hostId)) ? hostLabels.get(ref.hostId) : undefined}
         hostColor={hostAppearance.get(ref.hostId)?.color ?? null}
         setEditor={setEditor} bucket={bucket} groupId={groupId} ownGroups={ownGroups} manual={manual} busy={busy} onDropRow={onDropRow}
-        rowRef={ref.key === active.workspace?.key ? jumpToActive.rowRef : undefined} backdrop={backdrop} />;
+        rowRef={ref.key === active.workspace?.key ? jumpToActive.rowRef : undefined} backdrop={backdrop} surfaceBackground={listBackground ?? undefined} />;
     });
   }
   const groupMenu = (group: Group) => busy ? [] : [
@@ -589,6 +596,10 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
   // Sticky headers (web only): each pins at the top of the list while its group scrolls beneath it, and subgroup
   // headers pin just below their parents'. They cover the rows with the sidebar's own color, read from the page.
   const [listBackground, setListBackground] = useState<string | null>(null);
+  const treeNodeRef = useRef<unknown>(null);
+  useEffect(() => {
+    if (treeNodeRef.current) setListBackground(backgroundBehind(treeNodeRef.current));
+  }, [theme.colors.surface0, theme.colors.surface1, theme.colors.surface2]);
   const stickyAt = (depth: number) => stickyHeaders && Platform.OS === "web"
     ? { top: stickyTop(depth, groupSpacing), background: listBackground ?? theme.colors.surface0 } : undefined;
   // Back and forward through the workspaces opened this session, skipping any since archived.
@@ -660,7 +671,7 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
   // Kept while the popover fades out after closing.
   if (editorPopover) lastEditor.current = editorPopover;
   const editorMaxHeight = treeHeight && toolbarHeight ? Math.max(160, treeHeight - toolbarHeight - 12) : undefined;
-  return <View ref={(node) => { if (node && !listBackground) setListBackground(backgroundBehind(node)); }} style={{ flex: 1, minHeight: 0 }}
+  return <View ref={(node) => { treeNodeRef.current = node; if (node && !listBackground) setListBackground(backgroundBehind(node)); }} style={{ flex: 1, minHeight: 0 }}
     onLayout={(event) => setTreeHeight(Math.round(event.nativeEvent.layout.height))}>
     <View onLayout={(event) => setToolbarHeight(Math.round(event.nativeEvent.layout.height))} style={{ padding: 8, gap: 7, zIndex: 10, position: "relative" }}>
       <SearchToolbar theme={theme} criteria={{ query, filters }} onChange={(next) => { setQuery(next.query); setFilters(next.filters); }}
