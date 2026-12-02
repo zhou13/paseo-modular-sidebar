@@ -50,7 +50,7 @@ it("keeps saved groups when adding colors (organization version 1 to 2), and fal
 });
 
 it("adds the group color fill to device preferences (version 2 to 3), coloring the whole group by default", async () => {
-  expect(preferences.version).toBe(3);
+  expect(preferences.version).toBeGreaterThanOrEqual(3);
   const migrated = await preferences.migrate!({ collapsed: ["x"], sidebarHost: "srv" }, 2) as Record<string, unknown>;
   expect(migrated).toMatchObject({ collapsed: ["x"], sidebarHost: "srv", groupColorFill: "group" });
 });

@@ -4,6 +4,7 @@ import { titleLineOptions } from "./cards";
 import { groupByModes } from "./grouping";
 import { z } from "zod";
 import { groupColorFills, groupColorSchema } from "./group-colors";
+import { groupSpacingModes } from "./group-header";
 import { savedSearchSchema } from "./search";
 
 export const githubLinkSchema = z.object({
@@ -101,10 +102,12 @@ export const preferencesSchema = z.object({ collapsed: z.array(z.string()).defau
   // The host whose groups the sidebar uses when several run the plugin; null means this computer's (see sidebarHostFor).
   sidebarHost: z.string().nullable().catch(null).default(null),
   // How a colored group is drawn: its header and everything under it, or its header only.
-  groupColorFill: z.enum(groupColorFills).catch("group").default("group") });
+  groupColorFill: z.enum(groupColorFills).catch("group").default("group"),
+  // Group header height, row padding, and gap between groups.
+  groupSpacing: z.enum(groupSpacingModes).catch("normal").default("normal") });
 // Choices kept on each device: collapsed groups, sort, grouping, title lines, the toolbar, sticky headers and links.
-// Version 2 added the picked sidebar host, version 3 the group color fill; older documents gain the defaults.
-export const preferences = defineSettings({ id: "preferences", scope: "device", version: 3, schema: preferencesSchema,
+// Version 2 added the picked sidebar host, 3 group color fill, 4 group spacing; older documents gain the defaults.
+export const preferences = defineSettings({ id: "preferences", scope: "device", version: 4, schema: preferencesSchema,
   migrate: (values) => preferencesSchema.parse(values) });
 
 export function workspaceKey(hostId: string, id: string): string { return JSON.stringify([hostId, id]); }

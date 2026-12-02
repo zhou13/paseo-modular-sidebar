@@ -10,6 +10,7 @@ import { identityText, isDarkSurface } from "../shared/identity-colors";
 import { Segmented } from "./segmented";
 import { Button } from "./controls";
 import { preferences } from "../shared/organization";
+import { groupSpacingLabels, groupSpacingModes } from "../shared/group-header";
 import { WorkspaceCardView } from "./card";
 import { sampleCard } from "./card-sample";
 import type { Theme } from "./controls";
@@ -146,6 +147,14 @@ export function CardSettingsScreen({ theme, layout: surface }: Pick<PluginSurfac
               options={[{ value: "group" as const, label: "Header and workspaces" }, { value: "header" as const, label: "Header" }]}
               onChange={(groupColorFill) => updatePrefs((current) => ({ ...current, groupColorFill }))} />
           </Row>
+          <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border }}>
+            <Row theme={theme} compact={compact} title="Group spacing"
+              hint="How tall group headers are, how tightly rows sit, and how much space separates groups. Saved on this device only.">
+              <Segmented theme={theme} label="Group spacing" disabled={!prefs} value={prefs ? prefs.groupSpacing : "normal"}
+                options={groupSpacingModes.map((value) => ({ value, label: groupSpacingLabels[value] }))}
+                onChange={(groupSpacing) => updatePrefs((current) => ({ ...current, groupSpacing }))} />
+            </Row>
+          </View>
         </View>
       </SettingsCard>
     </SettingsSection>

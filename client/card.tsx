@@ -95,9 +95,10 @@ function IconButton({ theme, icon, label, onPress, children, danger = false }: {
   </Pressable>;
 }
 
-export function WorkspaceCardView({ theme, model, fields, labelLimit, titleLines, active = false, projectIcon, onOpen, onOpenLink, actions, children,
+export function WorkspaceCardView({ theme, model, fields, labelLimit, titleLines, rowPaddingY = 7, rowMarginY = 1, active = false, projectIcon, onOpen, onOpenLink, actions, children,
   nodeRef, dropLine = null, backdrop, observeVisibility = false }: {
   theme: Theme; model: CardModel; fields: ReadonlySet<CardField>; labelLimit: LabelLimit; titleLines: TitleLines;
+  rowPaddingY?: number; rowMarginY?: number;
   active?: boolean; projectIcon?: ReactNode; onOpen?: () => void; onOpenLink?: (url: string) => void; actions?: CardActions; children?: ReactNode;
   // Drag and drop: the row's element for the sidebar to drag and drop on, and where a drop would land.
   nodeRef?: (node: unknown) => void; dropLine?: "before" | "after" | null;
@@ -184,7 +185,7 @@ export function WorkspaceCardView({ theme, model, fields, labelLimit, titleLines
     // Resting anywhere on the row opens its details, like resting on one of its fields.
     onHoverIn={() => hover.enter("row")} onHoverOut={hover.leave}
     // The icon sits beside the title only; the lines below start under the icon, using the row's full width.
-    style={{ gap: 3, marginVertical: 1, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 8,
+    style={{ gap: 3, marginVertical: rowMarginY, paddingVertical: rowPaddingY, paddingHorizontal: 8, borderRadius: 8,
       zIndex: hover.open || menuOpen ? 1000 : undefined,
       backgroundColor: active ? raised(theme.colors.surface2) : hover.pointerInside ? raised(theme.colors.surface1) : "transparent" }}>
     {/* Details open downward on phones, so each line is layered above the lines below it. */}

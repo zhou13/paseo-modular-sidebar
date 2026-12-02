@@ -140,3 +140,13 @@ it("chooses whether a colored group tints just its header or its whole group, on
   await waitFor(() => expect(getDocument("preferences").groupColorFill).toBe("header"));
   view.unmount();
 });
+
+it("changes group spacing between compact, normal, and relaxed on this device", async () => {
+  const view = settings();
+  expect(screen.getByRole("radio", { name: "Group spacing Normal" }).getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(screen.getByRole("radio", { name: "Group spacing Compact" }));
+  await waitFor(() => expect(getDocument("preferences").groupSpacing).toBe("compact"));
+  fireEvent.click(screen.getByRole("radio", { name: "Group spacing Relaxed" }));
+  await waitFor(() => expect(getDocument("preferences").groupSpacing).toBe("relaxed"));
+  view.unmount();
+});

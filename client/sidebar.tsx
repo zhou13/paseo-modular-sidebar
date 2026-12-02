@@ -34,7 +34,7 @@ import { useLabelColors, type LabelColorStore } from "./label-colors";
 import { useRemoteWorkspaces, type RemoteWorkspaces } from "./remote-workspaces";
 import { archiveWorkspace, useArchiveShortcut, useRowArchiver } from "./archive-shortcut";
 import { Leaving } from "./motion";
-import { GROUP_HEADER, stickyTop, SUBGROUP_HEADER } from "../shared/group-header";
+import { GROUP_HEADER, GROUP_METRICS, stickyTop, SUBGROUP_HEADER, type GroupHeaderSize, type GroupSpacing } from "../shared/group-header";
 import { blend, groupTint, type GroupColorFill } from "../shared/group-colors";
 import { JumpToActiveButton, useJumpToActive } from "./jump-to-active";
 import { collapsedAround, groupChain } from "../shared/jump-to-active";
@@ -83,11 +83,11 @@ function WithAgent({ agent, hostId, children }: { agent: AgentRef; hostId: strin
   return <>{children(snapshot ? { ...agentLabels(catalog, snapshot), modelId: snapshot.model, status: snapshot.status } : null)}</>;
 }
 
-const WorkspaceRow = memo(function WorkspaceRow({ reference, theme, navigation, active, now, details, detectedLinks, git, github, hostLabel, hostIconOnly, hostColor, card, icons, installationHostId, labelList, setEditor, openInBrowser, rowRef, backdrop, main, running, done, failed, bucket, groupId, ownGroups, manual, busy, onDropRow }: WorkspaceAgents & {
+const WorkspaceRow = memo(function WorkspaceRow({ reference, theme, navigation, active, now, details, detectedLinks, git, github, hostLabel, hostIconOnly, hostColor, card, rowPaddingY, rowMarginY, icons, installationHostId, labelList, setEditor, openInBrowser, rowRef, backdrop, main, running, done, failed, bucket, groupId, ownGroups, manual, busy, onDropRow }: WorkspaceAgents & {
   reference: WorkspaceRef; theme: Theme; navigation: PluginSidebarViewProps["navigation"]; active: boolean; now: number;
   details: ReturnType<typeof emptyDetails>; detectedLinks: ReturnType<typeof mergeLinks>; git: CardModel["git"]; hostLabel?: string;
   hostIconOnly: boolean; hostColor: IdentityColor | null;
-  github: Record<string, GithubStatus>; card: CardConfig; icons?: ProjectIconStore; installationHostId?: string;
+  github: Record<string, GithubStatus>; card: CardConfig; rowPaddingY: number; rowMarginY: number; icons?: ProjectIconStore; installationHostId?: string;
   labelList: readonly { name: string; color: IdentityColor }[];
   setEditor: (editor: Editor) => void;
   bucket: string; groupId: string | null | undefined; ownGroups: boolean; manual: boolean; busy: boolean; onDropRow: RowDrop;
@@ -141,7 +141,7 @@ const WorkspaceRow = memo(function WorkspaceRow({ reference, theme, navigation, 
     timer: runTimes(workspace, now), lastActivity: activityAt === null ? null : formatActivity(activityAt, now),
   };
   const render = (agent: CardModel["agent"]) => <WorkspaceCardView theme={theme} model={{ ...base, agent }} fields={card.fields}
-    labelLimit={card.labelLimit} titleLines={card.titleLines} active={active}
+    labelLimit={card.labelLimit} titleLines={card.titleLines} rowPaddingY={rowPaddingY} rowMarginY={rowMarginY} active={active}
     nodeRef={nodeRef} observeVisibility backdrop={backdrop} dropLine={dnd.position === "inside" ? null : dnd.position}
     projectIcon={<ProjectIconView project={workspace.project} store={icons} installationHostId={installationHostId} size={font.md} color={theme.colors.foregroundMuted} />}
     onOpen={() => navigation.openWorkspace(reference)}
@@ -241,18 +241,19 @@ export function OrganizerSidebar(props: PluginSidebarViewProps & { index: Worksp
       setLabels: (toolbarLabels) => updatePrefs((values) => ({ ...values, toolbarLabels })) } : undefined}
     stickyHeaders={prefs ? prefs.stickyHeaders : true}
     groupColorFill={prefs ? prefs.groupColorFill : "group"}
+    groupSpacing={prefs ? prefs.groupSpacing : "normal"}
     groupBy={prefs ? prefs.groupBy : "groups"}
     setGroupBy={(groupBy) => updatePrefs((values) => ({ ...values, groupBy }))}
     displayError={device.status === "invalid" || device.status === "error" ? device.error : device.saveError} />;
 }
 
-function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, collapsed, toggleCollapsed, setCollapsed, canCollapse, sort, setSort, canSort, groupBy, setGroupBy, toolbar, hostChoice, stickyHeaders, groupColorFill, displayError, index, icons, labelColors, card, openCardSettings, cardMode, remoteWorkspaces, openInBrowser, resolveLinks }: PluginSidebarViewProps & {
+function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, collapsed, toggleCollapsed, setCollapsed, canCollapse, sort, setSort, canSort, groupBy, setGroupBy, toolbar, hostChoice, stickyHeaders, groupColorFill, groupSpacing, displayError, index, icons, labelColors, card, openCardSettings, cardMode, remoteWorkspaces, openInBrowser, resolveLinks }: PluginSidebarViewProps & {
   settings: ReadySettings; runtime: IndexEvent | null; collapsed: string[]; toggleCollapsed: (id: string) => void;
   setCollapsed: (ids: string[], collapse: boolean) => void;
   sort: SortMode; setSort: (sort: SortMode) => void; canSort: boolean; groupBy: GroupBy; setGroupBy: (groupBy: GroupBy) => void;
   toolbar?: { order: readonly string[]; labels: boolean; setOrder: (order: ToolbarChip[]) => void; setLabels: (labels: boolean) => void };
   hostChoice?: { hosts: { id: string; label: string }[]; current: string | null; choose: (id: string) => void };
-  stickyHeaders: boolean; groupColorFill: GroupColorFill;
+  stickyHeaders: boolean; groupColorFill: GroupColorFill; groupSpacing: GroupSpacing;
   canCollapse: boolean; displayError: string | null; index: WorkspaceIndex; icons?: ProjectIconStore; labelColors?: LabelColorStore; card: CardConfig; openCardSettings?: () => void;
   cardMode: { ready: boolean; value: CardMode; set: (mode: CardMode) => void }; remoteWorkspaces?: RemoteWorkspaces; resolveLinks?: ResolveLinks;
   openInBrowser?: (url: string, workspace: WorkspaceRef) => void;
@@ -462,6 +463,8 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
     };
   }
   // `tints`: the whole-group tints of the colored groups the rows sit in, which hovered and open rows keep showing.
+  const metrics = GROUP_METRICS[groupSpacing] ?? GROUP_METRICS.normal;
+  const groupGap = metrics.groupGap;
   function renderRows(rows: readonly WorkspaceRef[], bucket: string, groupId: string | null | undefined, tints: readonly string[] = []) {
     const backdrop = tints.length ? blend(listBackground ?? theme.colors.surface0, tints) : undefined;
     return rows.map((ref) => {
@@ -469,7 +472,7 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
       const badge = hostBadgeFor(ref.hostId);
       return <WorkspaceRow key={ref.key} reference={ref} theme={theme} navigation={navigation} now={now} openInBrowser={openInBrowser}
         active={ref.key === active.workspace?.key} details={value.workspaces[ref.key] ?? defaultDetails} {...(agentsByWorkspace.get(ref.key) ?? noWorkspaceAgents)}
-        github={githubFor(ref.hostId, ref.id)} card={card} icons={icons} installationHostId={runtime?.hostId} labelList={labelList}
+        github={githubFor(ref.hostId, ref.id)} card={card} rowPaddingY={metrics.rowPaddingY} rowMarginY={metrics.rowMarginY} icons={icons} installationHostId={runtime?.hostId} labelList={labelList}
         git={entry?.git ?? null} detectedLinks={entry?.links ?? defaultDetails.links}
         hostLabel={hosts.length > 1 && badge !== "hidden" ? hostLabels.get(ref.hostId) : undefined}
         hostIconOnly={badge === "icon"} hostColor={hostAppearance.get(ref.hostId)?.color ?? null}
@@ -492,9 +495,10 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
       const inside = body ? [...tints, body] : tints;
       const inner = () => <>{renderGroups(group.id, depth + 1, inside)}{renderRows(members(group.id), group.id, group.id, inside)}</>;
       // Earlier groups sit above later ones so a row's menu is never covered by the next group.
-      return <View key={group.id} style={{ zIndex: siblings.length - position + 1, marginLeft: depth === 0 ? 0 : 10, marginBottom: 6,
+      return <View key={group.id} style={{ zIndex: siblings.length - position + 1, marginLeft: depth === 0 ? 0 : metrics.indent, marginBottom: groupGap,
         borderLeftWidth: depth ? 1 : 0, borderLeftColor: theme.colors.border, ...dropHighlight(group.id) }}>
         <GroupHeader theme={theme} title={group.name} count={countMembers(group.id)} open={!isCollapsed} animate={!searching} subgroup={depth > 0}
+          size={depth > 0 ? metrics.subgroup : metrics.header}
           // Pinned, it hides the rows beneath it, so it carries the tints it sits on as one solid color.
           sticky={sticky && { ...sticky, background: blend(sticky.background, tints) }} tint={header}
           canCollapse={canCollapse && !searching} onToggle={() => toggleCollapsed(group.id)} drag={headerDrag(group)}
@@ -519,8 +523,9 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
       const isCollapsed = !searching && collapsed.includes(id);
       const project = groupBy === "project" ? projectByKey.get(bucket.key)?.project : undefined;
       const hostColor = groupBy === "host" ? hostAppearance.get(bucket.key)?.color : undefined;
-      return <View key={id} style={{ zIndex: buckets.length - position + 1, marginBottom: 6 }}>
+      return <View key={id} style={{ zIndex: buckets.length - position + 1, marginBottom: groupGap }}>
         <GroupHeader theme={theme} title={bucket.title} count={bucket.items.length} open={!isCollapsed} animate={!searching} sticky={stickyAt(0)}
+          size={metrics.header}
           canCollapse={canCollapse && !searching} onToggle={() => toggleCollapsed(id)}
           leading={project ? <ProjectIconView project={project} store={icons} installationHostId={runtime?.hostId} size={font.sm} color={theme.colors.foregroundMuted} />
             : hostColor ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: identityText(hostColor, isDarkSurface(theme.colors.surface0)) }} /> : undefined} />
@@ -533,7 +538,7 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
   // until the next one pushes it away. Nesting shows as indentation with the same line as on desktop.
   type ListItem = { key: string; element: ReactNode; sticky: boolean };
   const nativeSticky = stickyHeaders && Platform.OS !== "web";
-  const indent = (depth: number) => ({ marginLeft: depth * 10, borderLeftWidth: depth ? 1 : 0, borderLeftColor: theme.colors.border });
+  const indent = (depth: number) => ({ marginLeft: depth * metrics.indent, borderLeftWidth: depth ? 1 : 0, borderLeftColor: theme.colors.border });
   const headerBackground = { top: 0, background: theme.colors.surface0 };
   // Subgroups are separate items here, so each item carries the whole-group tints of the colored groups around it.
   function flatGroups(parentId: string | null, depth = 0, tints: readonly string[] = []): ListItem[] {
@@ -545,12 +550,13 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
       return [
         { key: `header:${group.id}`, sticky: true, element: <View style={indent(depth)}>
           <GroupHeader theme={theme} title={group.name} count={countMembers(group.id)} open={!isCollapsed} animate={!searching} subgroup={depth > 0}
+            size={depth > 0 ? metrics.subgroup : metrics.header}
             sticky={{ ...headerBackground, background: blend(headerBackground.background, tints) }} tint={header}
             canCollapse={canCollapse && !searching} onToggle={() => toggleCollapsed(group.id)} menu={groupMenu(group)} />
         </View> },
         ...(isCollapsed ? [] : flatGroups(group.id, depth + 1, inside)),
         { key: `rows:${group.id}`, sticky: false, element: <View testID={body ? "group-body-tint" : undefined}
-          style={{ ...indent(depth), marginBottom: 6, ...(inside.length ? { backgroundColor: blend(theme.colors.surface0, inside) } : {}) }}>
+          style={{ ...indent(depth), marginBottom: groupGap, ...(inside.length ? { backgroundColor: blend(theme.colors.surface0, inside) } : {}) }}>
           <Collapsible open={!isCollapsed} animate={!searching}>{() => renderRows(members(group.id), group.id, group.id, inside)}</Collapsible>
         </View> },
       ];
@@ -562,15 +568,15 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
       const id = `${groupBy}:${bucket.key}`;
       const isCollapsed = !searching && collapsed.includes(id);
       return [{ key: `header:${id}`, sticky: true, element: <GroupHeader theme={theme} title={bucket.title} count={bucket.items.length} open={!isCollapsed}
-        animate={!searching} sticky={headerBackground} canCollapse={canCollapse && !searching} onToggle={() => toggleCollapsed(id)} /> },
-        { key: `rows:${id}`, sticky: false, element: <View style={{ marginBottom: 6 }}>
+        size={metrics.header} animate={!searching} sticky={headerBackground} canCollapse={canCollapse && !searching} onToggle={() => toggleCollapsed(id)} /> },
+        { key: `rows:${id}`, sticky: false, element: <View style={{ marginBottom: groupGap }}>
           <Collapsible open={!isCollapsed} animate={!searching}>{() => renderRows(bucket.items, bucket.key, undefined)}</Collapsible>
         </View> }];
     });
     const items = flatGroups(null);
     if (ungrouped.length && value.groups.length) items.push(
       { key: "header:ungrouped", sticky: true, element: <GroupHeader theme={theme} title="Ungrouped" count={ungrouped.length} open={ungroupedOpen}
-        animate={!searching} sticky={headerBackground} canCollapse={canCollapse && !searching} onToggle={() => toggleCollapsed(UNGROUPED)} /> },
+        size={metrics.header} animate={!searching} sticky={headerBackground} canCollapse={canCollapse && !searching} onToggle={() => toggleCollapsed(UNGROUPED)} /> },
       { key: "rows:ungrouped", sticky: false, element: <Collapsible open={ungroupedOpen} animate={!searching}>{() => renderRows(ungrouped, "", null)}</Collapsible> });
     else if (ungrouped.length) items.push({ key: "rows:ungrouped", sticky: false, element: <>{renderRows(ungrouped, "", null)}</> });
     return items;
@@ -580,7 +586,7 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
   // headers pin just below their parents'. They cover the rows with the sidebar's own color, read from the page.
   const [listBackground, setListBackground] = useState<string | null>(null);
   const stickyAt = (depth: number) => stickyHeaders && Platform.OS === "web"
-    ? { top: stickyTop(depth), background: listBackground ?? theme.colors.surface0 } : undefined;
+    ? { top: stickyTop(depth, groupSpacing), background: listBackground ?? theme.colors.surface0 } : undefined;
   // Back and forward through the workspaces opened this session, skipping any since archived.
   const visibleRefs = useWorkspaces({ where: visibleWorkspace });
   const openable = new Set(visibleRefs.map((ref) => ref.key));
@@ -694,9 +700,10 @@ function WorkspaceTree({ theme, navigation, active, layout, settings, runtime, c
           {renderGroups(null)}
           {/* Workspaces outside every group; while dragging it also takes workspaces and groups out of their groups. */}
           {/* Spaced like the groups above it. */}
-          {ungrouped.length || (dragging && value.groups.length) ? <View style={{ marginBottom: 6, ...dropHighlight("") }}>
+          {ungrouped.length || (dragging && value.groups.length) ? <View style={{ marginBottom: groupGap, ...dropHighlight("") }}>
             {value.groups.length ? <>
               <GroupHeader theme={theme} title="Ungrouped" count={ungrouped.length} open={ungroupedOpen} animate={!searching} sticky={stickyAt(0)}
+                size={metrics.header}
                 canCollapse={canCollapse && !searching} onToggle={() => toggleCollapsed(UNGROUPED)} drag={headerDrag(null)} />
               <Collapsible open={ungroupedOpen} animate={!searching}>{() => renderRows(ungrouped, "", null)}</Collapsible>
             </> : renderRows(ungrouped, "", null)}
@@ -717,7 +724,7 @@ type DragSpec = { payload: DragPayload | null; decide?: (payload: DragPayload, r
   onDrop?: (payload: DragPayload, position: DropPosition) => void; group?: string };
 
 // A group's header: its chevron, name and count; a ⋯ menu for your own groups; and drag and drop.
-function GroupHeader({ theme, title, count, open, animate, canCollapse, onToggle, leading, drag, menu = [], sticky, tint, subgroup = false }: {
+function GroupHeader({ theme, title, count, open, animate, canCollapse, onToggle, leading, drag, menu = [], sticky, tint, subgroup = false, size: customSize }: {
   theme: Theme; title: string; count: number; open: boolean; animate: boolean; canCollapse: boolean; onToggle?: () => void;
   leading?: ReactNode; drag?: DragSpec; menu?: { label: string; run: () => void }[];
   // Pinned this far from the top of the list while its group scrolls beneath it, over the list's own background.
@@ -726,8 +733,9 @@ function GroupHeader({ theme, title, count, open, animate, canCollapse, onToggle
   tint?: string;
   // A subgroup's header is a fifth shorter than a top-level one's.
   subgroup?: boolean;
+  size?: GroupHeaderSize;
 }) {
-  const size = subgroup ? SUBGROUP_HEADER : GROUP_HEADER;
+  const size = customSize ?? (subgroup ? SUBGROUP_HEADER : GROUP_HEADER);
   const dnd = useDragDrop({ payload: drag?.payload ?? null, decide: drag?.decide, onDrop: drag?.onDrop, group: drag?.group, label: title });
   const [hovered, setHovered] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -750,18 +758,21 @@ function GroupHeader({ theme, title, count, open, animate, canCollapse, onToggle
     backgroundColor: dnd.position === "inside" ? theme.colors.surface2 : sticky?.background ?? "transparent" } as object}>
     {tint ? <View testID="group-tint" pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
       borderRadius: sticky ? 0 : 6, backgroundColor: tint }} /> : null}
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4, height: size.line, position: "relative" }}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${open ? "Collapse" : "Expand"} ${title}`}
           accessibilityState={{ expanded: open }} disabled={!canCollapse} onPress={onToggle}
           onHoverIn={() => presence(true)} onHoverOut={() => presence(false)}
-          style={{ flex: 1, minHeight: size.line, flexDirection: "row", alignItems: "center", gap: 5 }}>
+          style={{ flex: 1, minHeight: size.line, height: size.line, flexDirection: "row", alignItems: "center", gap: 5 }}>
           <TurningChevron open={open} animate={animate} size={font.md} color={muted} />
           {leading}
           <Text numberOfLines={1} style={{ color: muted, fontWeight: "600", fontSize: font.sm, flex: 1 }}>{title}</Text>
-          <Text style={{ color: muted, fontSize: font.xs }}>{count}</Text>
+          {/* On web, ⋯ floats over the right edge on hover so showing it never changes header height or shifts text. */}
+          <Text style={{ color: muted, fontSize: font.xs, opacity: showMenu && Platform.OS === "web" ? 0 : 1 }}>{count}</Text>
         </Pressable>
       {showMenu ? <Pressable accessibilityRole="button" accessibilityLabel={`${title} group actions`} onPress={() => setMenuOpen(!menuOpen)}
-        onHoverIn={() => presence(true)} onHoverOut={() => presence(false)} style={{ padding: 4, borderRadius: 4 }}>
+        onHoverIn={() => presence(true)} onHoverOut={() => presence(false)}
+        style={{ width: size.line, height: size.line, alignItems: "center", justifyContent: "center", borderRadius: 4,
+          ...(Platform.OS === "web" ? { position: "absolute", right: 0, top: 0, zIndex: 2 } : {}) }}>
         <Icon name="Ellipsis" size={font.md} color={muted} />
       </Pressable> : null}
     </View>

@@ -1038,3 +1038,15 @@ it("edits a group from Edit group, including its color, which tints its header o
   fireEvent.click(screen.getByRole("button", { name: "Save group" }));
   await waitFor(() => expect(screen.queryAllByTestId("group-tint")).toEqual([]));
 });
+
+it("keeps group headers at a fixed height on hover and adjusts spacing for compact/relaxed modes", async () => {
+  show();
+  const collapse = screen.getByRole("button", { name: "Collapse In progress" });
+  expect(collapse.style.height).toBe("28px");
+  fireEvent.pointerEnter(collapse, { pointerType: "mouse" });
+  const actions = await screen.findByRole("button", { name: "In progress group actions" });
+  expect(actions.style.position).toBe("absolute");
+  expect(actions.style.height).toBe("28px");
+  setDocument("preferences", { ...getDocument("preferences"), groupSpacing: "compact" });
+  await waitFor(() => expect(screen.getByRole("button", { name: "Collapse In progress" }).style.height).toBe("20px"));
+});
