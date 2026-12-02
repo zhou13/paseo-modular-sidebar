@@ -67,3 +67,19 @@ it("follows Paseo's host badge choice, defaulting to hidden for this computer's 
   expect(hostBadge(readHostAppearance().get("b")?.badge, false)).toBe("name");
   expect(hostBadge("name", true)).toBe("name");
 });
+
+it("shows remote host labels and hides this computer's host even when the plugin runs on the remote host", () => {
+  localStorage.setItem("@paseo:daemon-registry", JSON.stringify([
+    { serverId: "m5-pro", connections: [{ id: "direct:127.0.0.1:6767", type: "direct", endpoint: "127.0.0.1:6767" }] },
+    { serverId: "hyperpod-h100-01", connections: [{ id: "relay", type: "relay", endpoint: "https://relay.paseo.sh" }] },
+  ]));
+  setWorkspaces([
+    workspace("local-job", "Mac task", { hostId: "m5-pro" }),
+    workspace("remote-job", "H100 training", { hostId: "hyperpod-h100-01" }),
+  ]);
+  render(<OrganizerSidebar theme={theme} layout={{ compact: false, platform: "web" }}
+    active={{ workspace: null, agent: null }} navigation={{ openWorkspace: vi.fn(), openAgent: vi.fn(), openTerminal: vi.fn(), openProject: vi.fn() }}
+    dismiss={vi.fn()} index={makeIndex({ hostId: "hyperpod-h100-01" })} />);
+  expect(screen.getByLabelText("Host hyperpod-h100-01").textContent).toBe("hyperpod-h100-01");
+  expect(screen.queryByLabelText("Host m5-pro")).toBeNull();
+});

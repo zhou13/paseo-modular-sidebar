@@ -14,7 +14,7 @@ export type CardLink = { url: string; kind: "pr" | "issue"; repository: string; 
 // Everything a row can draw, independent of where the data came from (live workspace or settings sample).
 export type CardModel = {
   title: string; workspaceName: string | null; indicator: string; indicatorLabel: string | null;
-  project: string; hostLabel?: string; hostColor?: IdentityColor | null; hostIconOnly?: boolean; projectPath?: string | null;
+  project: string; hostLabel?: string; hostColor?: IdentityColor | null; projectPath?: string | null;
   statusSince?: number | null; lastActivityAt?: number | null;
   agent: { provider: string; iconSvg: string | null; model: string | null; thinking: string | null; modelId?: string | null; status?: string | null } | null;
   branch: string | null; git: { dirty: boolean | null; ahead: number | null; behind: number | null } | null;
@@ -88,8 +88,7 @@ export function fieldItems(model: CardModel, theme: Theme, options: { fields: Re
   const has = (field: CardField) => !options.fields || options.fields.has(field);
   const items: FieldItem[] = [];
   if (has("host") && model.hostLabel) items.push({ key: "host", label: `Host ${model.hostLabel}`,
-    pieces: [{ icon: "server", text: model.hostIconOnly && !options.full ? undefined : model.hostLabel,
-      color: model.hostColor ? identity(model.hostColor) : tone("host") }] });
+    pieces: [{ icon: "server", text: model.hostLabel, color: model.hostColor ? identity(model.hostColor) : tone("host") }] });
   const project = [has("project") ? model.project : null,
     has("workspaceName") && model.workspaceName && model.workspaceName !== model.title ? model.workspaceName : null].filter(Boolean).join(" › ");
   if (project) items.push({ key: "project", label: `Project ${project}`, pieces: [{ text: options.full && model.projectPath

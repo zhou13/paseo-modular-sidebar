@@ -142,6 +142,11 @@ export function CardSettingsScreen({ theme, layout: surface }: Pick<PluginSurfac
         </View>
       </SettingsCard>
       <SettingsCard>
+        <SettingsSwitch label="Hide local host" hint="Hide the host field on workspaces running on this computer. Saved on this device only."
+          value={prefs ? prefs.hideLocalHost : true} disabled={!prefs}
+          onValueChange={(hideLocalHost) => updatePrefs((current) => ({ ...current, hideLocalHost }))} />
+      </SettingsCard>
+      <SettingsCard>
         <SettingsSwitch label="Use the Simple view on phones" hint="Phones use the Simple view whatever you pick above."
           value={values.minimalOnPhones} disabled={busy} onValueChange={(minimalOnPhones) => save({ ...values, minimalOnPhones })} />
       </SettingsCard>

@@ -178,16 +178,13 @@ it("keeps the ⋯ menu open while the pointer moves onto it, so an item can be c
   vi.useRealTimers();
 });
 
-it("shows the host only when the Host field is on, as an icon alone when Paseo's badge is Icon", () => {
+it("shows the host only when the Host field is on", () => {
   const model = { ...sampleCard(Date.now()), hostLabel: "Mini" };
   const view = render(<WorkspaceCardView theme={theme} model={model} fields={new Set(cardFields)} labelLimit="all" titleLines="2" />);
   expect(screen.getByLabelText("Host Mini").textContent).toBe("Mini");
   view.unmount();
-  const off = render(<WorkspaceCardView theme={theme} model={model} fields={new Set(cardFields.filter((field) => field !== "host"))} labelLimit="all" titleLines="2" />);
+  render(<WorkspaceCardView theme={theme} model={model} fields={new Set(cardFields.filter((field) => field !== "host"))} labelLimit="all" titleLines="2" />);
   expect(screen.queryByLabelText("Host Mini")).toBeNull();
-  off.unmount();
-  render(<WorkspaceCardView theme={theme} model={{ ...model, hostIconOnly: true }} fields={new Set(cardFields)} labelLimit="all" titleLines="2" />);
-  expect(screen.getByLabelText("Host Mini").textContent).toBe("");
 });
 
 it("underlines a link while the pointer is on it, so it reads as clickable", () => {

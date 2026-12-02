@@ -103,14 +103,21 @@ export const preferencesSchema = z.object({ collapsed: z.array(z.string()).defau
   linksInPaseo: z.boolean().catch(true).default(true),
   // The host whose groups the sidebar uses when several run the plugin; null means this computer's (see sidebarHostFor).
   sidebarHost: z.string().nullable().catch(null).default(null),
+  // Hide the host field on workspaces running on this computer (saved per device).
+  hideLocalHost: z.boolean().catch(true).default(true),
   // How a colored group is drawn: its header and everything under it, or its header only.
   groupColorFill: z.enum(groupColorFills).catch("group").default("group"),
   // Group header height, row padding, and gap between groups.
   groupSpacing: z.enum(groupSpacingModes).catch("normal").default("normal") });
 // Choices kept on each device: collapsed groups, sort, grouping, title lines, the toolbar, sticky headers and links.
-// Version 2 added the picked sidebar host, 3 group color fill, 4 group spacing, 5 hidden toolbar items; older documents gain the defaults.
-export const preferences = defineSettings({ id: "preferences", scope: "device", version: 5, schema: preferencesSchema,
+// Version 2 added the picked sidebar host, 3 group color fill, 4 group spacing, 5 hidden toolbar items, 6 local host hiding; older documents gain the defaults.
+export const preferences = defineSettings({ id: "preferences", scope: "device", version: 6, schema: preferencesSchema,
   migrate: (values) => preferencesSchema.parse(values) });
+
+// Whether a row should show its host field: hide local workspaces when hideLocal is on.
+export function showHostOnRow(hideLocal: boolean, isLocal: boolean): boolean {
+  return !(hideLocal && isLocal);
+}
 
 export function workspaceKey(hostId: string, id: string): string { return JSON.stringify([hostId, id]); }
 export function emptyDetails(): WorkspaceDetails { return workspaceDetailsSchema.parse({}); }
