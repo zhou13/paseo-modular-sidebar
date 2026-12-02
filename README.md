@@ -42,7 +42,7 @@ When you run a dozen agents at once, a flat list of workspaces stops working. **
 <img src="assets/screenshots/details.png" width="680" alt="Resting on a row opens a details panel listing every field">
 
 - **Rich workspace rows** show agent and model, project, branch with git status, labels in their Paseo colors, linked PRs and issues with CI results, subagents, run timer and last activity.
-- **Simple, Full or Custom views.** Pick exactly which fields appear.
+- **Compact, Simple, Full or Custom views.** Choose 1 to 4 lines per row, hide the leading icon for ultra-compact single-line rows, drag Title and fields into Left or Right slots on any line, and tailor each field's parts.
 - **Hover for the whole story.** Rest on a row for half a second and a details panel lists every field in full, with clickable links.
 - **Live status.** Running, waiting and failed rows carry a status-colored bar down their left edge; working rows glow softly and their bar pulses, CI checks spin while they run, and the open workspace is outlined. When it's scrolled out of view or inside a collapsed group, a small button at the bottom of the sidebar takes you back to it.
 
@@ -73,7 +73,7 @@ When you run a dozen agents at once, a flat list of workspaces stops working. **
 - **Your words, your confetti.** Pick the verb and emoji, hide the issue recap, or change the confetti's size, speed and amount. Reduced motion skips the falling pieces.
 
 ### 🎛️ Make it yours
-- **A toolbar you arrange.** Drag the chips into any order, hide their text for an icon-only bar from the ⋯ menu, and get hover hints.
+- **A toolbar you customize.** Show or hide any chip or button (Search, Filters, Saved, View, Group, Sort, Back & forward, Collapse all), drag or reorder the chips, hide their text for an icon-only bar, and get hover hints — from **⋯ → Customize toolbar…** or plugin settings.
 - **Sort** by manual order, recent activity, name or newest.
 - **Per-device preferences** for the view, sort, grouping, collapsed groups, title lines, sticky headers and where links open.
 
@@ -85,14 +85,14 @@ When you run a dozen agents at once, a flat list of workspaces stops working. **
 
 | Area | Feature |
 |---|---|
-| **Groups** | Nested custom groups · group colors (header, or the whole group) · drag-and-drop workspaces and groups · Group field on the New workspace screen · Group by Host / Project / PR status / None · Ungrouped section · collapse/expand all · animated collapse · sticky group headers (setting) |
-| **Rows** | Project icon or agent mark · status bar on the left edge · title (1–4 lines) · last activity · agent, model, thinking level · project › workspace · branch with dirty, ahead and behind · folder or full path · labels and tags with `+N` · PRs and issues with state, CI and review · subagent summary · run timer · notes · host badge |
-| **Views** | Simple / Full / Custom views · per-field toggles · labels shown · title lines · simple rows on phones · live sample in settings |
+| **Groups** | Nested custom groups · group colors (header, or the whole group) · drag-and-drop workspaces and groups · Group field on the New workspace screen · Group by Host / Project / PR status / None · Ungrouped section · collapse/expand all · animated collapse · sticky group headers · group spacing (Compact, Normal, Relaxed) |
+| **Rows** | Optional project icon or agent mark · status bar on the left edge · active row highlight (Fill or Border) · 1–4 lines per item with Left/Right drag-and-drop placement (including Title) and customizable field parts (`{pr_icon}`, `{pr_link}`, `{ci_icon}`, `{ci_text}`, `{host_dot}`, …) · title (1–4 lines) · last activity · agent, model, thinking level · project › workspace · branch with dirty, ahead and behind · folder or full path · labels and tags with `+N` · PRs and issues with `#` numbers, state, CI, and checkmark icon on approved PRs · subagent summary · run timer · notes · Host with Hide local toggle |
+| **Views** | Compact / Simple / Full / Custom views · active highlight (Fill / Border) · lines per item (1–4) with Left / Right drag-and-drop layout · automatic options for enabled fields · live sample in settings · simple rows on phones |
 | **Details** | Hover panel with every field in full · clickable PR and issue links · long-press on phones |
 | **Search** | Text search · ⌘K Command Center results by PR or issue number · filters (status, tags, host, project, PR) with counts · two-level and emoji tags · saved searches |
-| **Navigation** | Back / Forward history with ⌘← / ⌘→, ⌘[ / ⌘] and mouse side buttons · open-workspace outline · Current workspace button that scrolls to it and opens its collapsed groups · links open in a Paseo browser tab or your default browser (setting) |
+| **Navigation** | Back / Forward history with ⌘← / ⌘→, ⌘[ / ⌘] and mouse side buttons · open-workspace highlight · Current workspace button that scrolls to it and opens its collapsed groups · links open in a Paseo browser tab or your default browser (setting) |
 | **Actions** | Archive with confirmation and slide-away animation · ⌘⇧⌫ archive shortcut · edit details · rename · copy path · copy branch · pin / unpin |
-| **Toolbar** | Search · Filters · Saved · View · Group · Sort · reorderable chips · ⋯ menu with Groups from (when several hosts run it), button labels toggle and plugin settings · hover hints · two-line layout in narrow sidebars |
+| **Toolbar** | Search · Filters · Saved · View · Group · Sort · show or hide individual chips and icon buttons · reorderable chips · ⋯ menu with Groups from (when several hosts run it), button labels toggle, Customize toolbar and plugin settings · hover hints · two-line layout in narrow sidebars |
 | **Celebrations** | Confetti and a recap when a PR merges · open or archive the workspace from the recap · ⌥O / ⌥A shortcuts · verb, emoji, issue recap and confetti settings · preview from ⌘K · desktop and web |
 | **GitHub** | Paseo-detected PRs · automatic PR lookup by branch via `gh` · manual PR and issue links across repositories · bare #numbers looked up in the workspace's repository · issues named in a workspace's title or branch linked automatically · status cached and refreshed |
 | **Polish** | Paseo-native look · smooth animations that respect reduced motion · per-device preferences · settings shared across clients |
