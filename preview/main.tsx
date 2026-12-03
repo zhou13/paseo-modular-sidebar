@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { OrganizerSidebar } from "../client/sidebar";
 import { CardSettingsScreen } from "../client/card-settings";
-import { agent, makeIndex, setAgents, setWorkspaces, theme, workspace } from "./host";
+import { agent, makeIndex, setAgents, setDocument, setWorkspaces, theme, workspace } from "./host";
 import { loadShowcase, showcaseCelebration } from "./showcase";
 import { parseGithubLink } from "../shared/organization";
 import { createCelebrationStore } from "../client/celebration/store";
@@ -17,12 +17,34 @@ import { defaultSettings as celebrationDefaults } from "../shared/celebration/se
 
 Reflect.set(globalThis, "__ORGANIZER_PREVIEW_ICONS__", true);
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const params = new URLSearchParams(location.search);
 // ?showcase loads a fictional team's workspaces for screenshots; otherwise a small sample to work against.
-const showcase = new URLSearchParams(location.search).has("showcase") ? loadShowcase() : null;
+const showcase = params.has("showcase") ? loadShowcase() : null;
+const showcaseView = params.get("view");
+const showcaseSettings = Boolean(showcase) && params.has("settings");
+if (showcase && showcaseView === "compact") {
+  setDocument("cards", { mode: "compact" });
+  setDocument("preferences", {
+    collapsed: [], groupSpacing: "compact", toolbarLabels: false,
+    toolbarHidden: ["saved", "history"],
+  });
+} else if (showcase && showcaseSettings) {
+  setDocument("cards", { mode: "custom", custom: {
+    fields: ["host", "agentBrand", "model", "projectIcon", "branch", "gitStatus", "links", "labels", "lastActivity"],
+    labelLimit: "2", rowCount: 3, fieldRows: { host: 1, links: 1, lastActivity: 1, branch: 2, gitStatus: 2, agentBrand: 2, model: 2, labels: 3 },
+    fieldAlign: { host: "right", links: "right", lastActivity: "right" },
+    fieldOrder: ["links", "host", "lastActivity"],
+    fieldFormats: { links: ["pr_icon", "pr_number", "ci_icon"], host: ["dot"] },
+    leadingIcon: true, activeHighlight: "fill",
+  } });
+} else if (showcase && showcaseView === "rich") {
+  setDocument("cards", { mode: "custom" });
+  setDocument("preferences", { collapsed: ["experiments"] });
+}
 // Paseo's desktop app on macOS hides scrollbars until you scroll; screenshots match it.
 if (showcase) {
   const style = document.createElement("style");
-  style.textContent = "*::-webkit-scrollbar { display: none; } * { scrollbar-width: none; }";
+  style.textContent = "*::-webkit-scrollbar { display: none; } * { scrollbar-width: none; -webkit-font-smoothing: antialiased; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif, 'Noto Color Emoji'; }";
   document.head.appendChild(style);
 }
 if (!showcase) {
@@ -56,6 +78,12 @@ function Preview() {
   const [compact, setCompact] = useState(false);
   const [active, setActive] = useState<any>(showcase?.active ?? null);
   const { width } = useWindowDimensions();
+  if (showcaseSettings) {
+    return <ScrollView style={{ flex: 1, backgroundColor: theme.colors.surface0 }}
+      contentContainerStyle={{ padding: 24, maxWidth: 740, width: "100%", alignSelf: "center" }}>
+      <CardSettingsScreen theme={theme} layout={{ compact: false, platform: "web" }} />
+    </ScrollView>;
+  }
   return <View style={{ height: "100%", flexDirection: "row", backgroundColor: theme.colors.surface0 }}>
     <View style={{ width: width < 600 ? width : compact ? 280 : 360, maxWidth: "100%", height: "100%", borderRightWidth: 1, borderRightColor: theme.colors.border }}>
       <OrganizerSidebar theme={theme} layout={{ compact, platform: "web" }} active={{ workspace: active, agent: null }}

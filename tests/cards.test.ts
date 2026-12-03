@@ -29,7 +29,7 @@ describe("card settings", () => {
     });
     expect(activeLayout({ ...custom, mode: "compact" })).toEqual({
       fields: [...cardPresets.compact.fields], labelLimit: "1", rowCount: 1, fieldRows: { host: 1, links: 1 },
-      fieldAlign: {}, fieldOrder: ["links", "host"], fieldFormats: { links: ["pr_icon"], host: ["dot"] },
+      fieldAlign: {}, fieldOrder: ["links", "host"], fieldFormats: { links: ["pr_icon", "ci_icon"], host: ["dot"] },
       leadingIcon: false, activeHighlight: "fill",
     });
     expect(activeLayout({ ...full, mode: "custom" }).fields).toContain("subtasks");

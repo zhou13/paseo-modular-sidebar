@@ -13,11 +13,11 @@
   },
   "icon": "assets/logo.png",
   "media": [
+    "assets/screenshots/compact.png",
     "assets/screenshots/sidebar.png",
+    "assets/screenshots/settings.png",
     "assets/screenshots/details.png",
     "assets/screenshots/filters.png",
-    "assets/screenshots/group-by-pr.png",
-    "assets/screenshots/archive.png",
     "assets/screenshots/celebration.png"
   ]
 }

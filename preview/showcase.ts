@@ -14,6 +14,8 @@ const status = (state: string, checks: string | null = null, review: string | nu
   ({ state, checks, review, updatedAt: ago(5), stale: false, error: null });
 const running = { indicator: "running", indicatorLabel: "Running", status: "running" };
 const needsInput = { indicator: "needs_input", indicatorLabel: "Needs input", status: "needs_input" };
+const attention = { indicator: "attention", indicatorLabel: "Ready to review", status: "attention" };
+const failed = { indicator: "failed", indicatorLabel: "Failed", status: "failed" };
 const done = { indicator: "done", indicatorLabel: "Done", status: "done" };
 
 export function loadShowcase() {
@@ -26,21 +28,24 @@ export function loadShowcase() {
       labels: ["payments"], lastPromptAt: ago(7), statusEnteredAt: ago(7), createdAt: ago(900) }),
     workspace("webhooks", "Retry failed webhooks with backoff", { ...project("billing-api"), ...done, branch: "fix/webhook-retries",
       labels: ["payments"], lastPromptAt: ago(95), statusEnteredAt: ago(70), createdAt: ago(1500) }),
-    workspace("dark-mode", "Dark mode for settings screens", { ...project("mobile-app"), ...done, branch: "feat/settings-dark-mode",
+    workspace("dark-mode", "Dark mode for settings screens", { ...project("mobile-app"), ...attention, branch: "feat/settings-dark-mode",
       labels: ["📱 iOS", "ui"], lastPromptAt: ago(160), statusEnteredAt: ago(130), createdAt: ago(2400) }),
     workspace("offline-sync", "Offline sync prototype", { ...project("mobile-app"), ...running, branch: "spike/offline-sync",
       labels: ["📱 Android", "spike"], lastPromptAt: ago(1), statusEnteredAt: ago(1), createdAt: ago(60) }),
-    workspace("edge-cache", "Spike: edge caching for product pages", { ...project("storefront"), ...done, hostId: "build-box", branch: "spike/edge-cache",
+    workspace("edge-cache", "Spike: edge caching for product pages", { ...project("storefront"), ...failed, hostId: "build-box", branch: "spike/edge-cache",
       labels: ["spike"], lastPromptAt: ago(600), statusEnteredAt: ago(560), createdAt: ago(3000) }),
-    workspace("search-rank", "Review: search ranking tweaks", { ...project("storefront"), ...done, branch: "feat/search-ranking",
+    workspace("search-rank", "Review: search ranking tweaks", { ...project("storefront"), ...attention, branch: "feat/search-ranking",
       labels: ["review"], lastPromptAt: ago(45), statusEnteredAt: ago(40), createdAt: ago(800) }),
     workspace("tokens", "Audit button design tokens", { ...project("design-system"), ...done, branch: null,
       lastPromptAt: ago(1440 * 2), statusEnteredAt: ago(1440 * 2), createdAt: ago(1440 * 3) }),
   ]);
   setWorkspaces(items);
   setHostLabels({ local: "MacBook Pro", "build-box": "Build box" });
-  // The Build box host's color, as Paseo's own host settings would store it.
-  localStorage.setItem("@paseo:daemon-registry", JSON.stringify([{ serverId: "build-box", appearance: { color: "orange", badgeDisplay: "name" } }]));
+  // Mark local as this computer's host and color Build box, matching Paseo's daemon registry.
+  localStorage.setItem("@paseo:daemon-registry", JSON.stringify([
+    { serverId: "local", appearance: { color: "blue", badgeDisplay: "hidden" }, connections: [{ type: "direct", endpoint: "localhost:6767" }] },
+    { serverId: "build-box", appearance: { color: "orange", badgeDisplay: "name" }, connections: [{ type: "relay" }] },
+  ]));
   setAgents([
     agent("a1", "apple-pay", { provider: "codex", model: "gpt-5.5", thinkingOptionId: "medium", status: "running", lastActivityAt: ago(1) }),
     agent("a1-sub1", "apple-pay", { parentAgentId: "a1", status: "running" }), agent("a1-sub2", "apple-pay", { parentAgentId: "a1", status: "idle" }),

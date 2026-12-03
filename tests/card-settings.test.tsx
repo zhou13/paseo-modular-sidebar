@@ -189,11 +189,10 @@ it("configures Compact fill highlight, left/right drag layout (including Title),
   expect(screen.getByTestId("field-config-title")).toBeTruthy();
   expect(screen.getByTestId("field-config-links")).toBeTruthy();
   expect(screen.getByTestId("field-config-host")).toBeTruthy();
-  expect(screen.getByTestId("field-format-template-links").textContent).toBe("{pr_icon}");
-  // Enable Number & CI icon and drag CI icon before PR icon.
+  expect(screen.getByTestId("field-format-template-links").textContent).toBe("{pr_icon} {ci_icon}");
+  // Enable Number and drag CI icon before PR icon.
   fireEvent.click(screen.getByRole("checkbox", { name: "Linked PRs and issues part Number" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: "Linked PRs and issues part CI icon" }));
-  await waitFor(() => expect(screen.getByTestId("field-format-template-links").textContent).toBe("{pr_icon} {pr_link} {ci_icon}"));
+  await waitFor(() => expect(screen.getByTestId("field-format-template-links").textContent).toBe("{pr_icon} {ci_icon} {pr_link}"));
   const ciPart = screen.getByTestId("field-part-links-ci_icon");
   fireEvent.dragStart(ciPart);
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });

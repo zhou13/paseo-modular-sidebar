@@ -13,15 +13,15 @@
   <a href="https://github.com/zhou13/paseo-modular-sidebar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zhou13/paseo-modular-sidebar/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Paseo 0.16 or later" src="https://img.shields.io/badge/Paseo-0.16%2B-8b5cf6">
   <img alt="Desktop, web and mobile" src="https://img.shields.io/badge/runs%20on-desktop%20%C2%B7%20web%20%C2%B7%20mobile-0ea5e9">
-  <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-10b981">
+  <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-10b981">
 </p>
 
 ---
 
 <p align="center">
-  <img src="assets/screenshots/sidebar.png" width="360" alt="The sidebar with nested groups, workspace rows showing agents, branches, PRs and CI status">
+  <img src="assets/screenshots/compact.png" width="340" alt="Compact view with single-line rows, nested colored groups, Paseo-native status bars, PR and CI icons, remote host dots, and a customized single-line toolbar">
   &nbsp;
-  <img src="assets/screenshots/group-by-pr.png" width="360" alt="The same workspaces grouped by PR status in the Simple view">
+  <img src="assets/screenshots/sidebar.png" width="340" alt="Rich multi-line view with nested groups, agent models, branches, git status, PR numbers, CI results, labels, and notes">
 </p>
 
 When you run a dozen agents at once, a flat list of workspaces stops working. **Modular sidebar** replaces Paseo's sidebar with one you can tailor to your workflow: drag workspaces into nested groups, lay out 1–4 lines per row with draggable Left/Right fields and per-field formatting, show or hide any toolbar control, read Paseo-native status bars at a glance, find any workspace by issue number in a keystroke, and celebrate when a PR merges.
@@ -75,6 +75,10 @@ When you run a dozen agents at once, a flat list of workspaces stops working. **
 - **Your words, your confetti.** Pick the verb and emoji, hide the issue recap, or change the confetti's size, speed and amount. Reduced motion skips the falling pieces.
 
 ### 🎛️ Make it yours
+
+<img src="assets/screenshots/settings.png" width="680" alt="Modular sidebar settings showing the view presets, Fill/Border active highlight, 1-4 lines per item, draggable Left/Right row layout, field picker, and live row preview">
+
+- **Modular row layout & per-field formatting.** Drag Title and fields into Left or Right slots across 1–4 lines, pick Fill or Border active highlight, and customize each field's parts (`{pr_icon}`, `{pr_link}`, `{ci_icon}`, `{ci_text}`, `{host_dot}`, and more) with a live sample preview.
 - **A toolbar you customize.** Show or hide any chip or button (Search, Filters, Saved, View, Group, Sort, Back & forward, Collapse all), drag or reorder the chips, hide their text for an icon-only bar, and get hover hints — from **⋯ → Customize toolbar…** or plugin settings.
 - **Sort** by manual order, recent activity, name or newest.
 - **Per-device preferences** for the view, sort, grouping, collapsed groups, title lines, sticky headers and where links open.

@@ -147,7 +147,7 @@ export const cardPresets: Record<Exclude<CardMode, "custom">, {
     fieldRows: { host: 1, links: 1 },
     fieldAlign: {},
     fieldOrder: ["links", "host"],
-    fieldFormats: { links: ["pr_icon"], host: ["dot"] },
+    fieldFormats: { links: ["pr_icon", "ci_icon"], host: ["dot"] },
     leadingIcon: false,
     activeHighlight: "fill",
   },
