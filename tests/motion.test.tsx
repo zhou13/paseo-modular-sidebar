@@ -143,3 +143,21 @@ it("moves every working row together: one shared loop per animation, started onc
   loop.mockRestore();
   reduceMotion.mockRestore();
 });
+
+it("glides a running row's short status bar up and down without filling the full track", async () => {
+  vi.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+  const timing = vi.spyOn(Animated, "timing");
+  render(<WorkspaceCardView theme={theme} model={sampleCard(Date.now())} fields={new Set()} labelLimit="all" titleLines="2" />);
+  await act(async () => { await Promise.resolve(); });
+  // Trigger a frame directly on the shared pulse loop's Animated.Value to verify React Native Web updates `top` in DOM.
+  const pulseValue = timing.mock.calls.find(([, config]) => config.duration === 1600)?.[0] as Animated.Value | undefined;
+  expect(pulseValue).toBeTruthy();
+  const fill = screen.getByTestId("status-bar-fill") as HTMLElement;
+  expect(fill.style.height).toBe("42%");
+  act(() => { pulseValue!.setValue(0.5); });
+  expect(fill.style.top).toBe("58%");
+  act(() => { pulseValue!.setValue(0.25); });
+  expect(fill.style.top).toBe("29%");
+  act(() => { pulseValue!.setValue(0); });
+  expect(fill.style.top).toBe("0%");
+});

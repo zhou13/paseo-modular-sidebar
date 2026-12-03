@@ -17,7 +17,7 @@ import { blend, raise } from "../shared/group-colors";
 import { CardHoverProvider, Tip, useCardHover, useCardHoverControls } from "./tooltip";
 import { useDragging } from "./drag";
 import { ARCHIVE_CONFIRM_MS } from "../shared/archive";
-import { Glow, Pulse, Spin } from "./motion";
+import { GlideBar, Glow, Spin } from "./motion";
 import { font } from "./typography";
 import { canFloat, showFloatingPanel, useRowVisible, type PanelLine } from "./web";
 
@@ -398,11 +398,11 @@ export function WorkspaceCardView({ theme, model, fields, labelLimit, titleLines
     {/* Over the content rather than under it, so the hover buttons' solid backdrop takes the tint too; below the menu. */}
     {running ? <Glow color={color} radius={8} dark={isDarkSurface(theme.colors.surface0)} on={visible} /> : null}
     {/* A running, waiting or failed workspace: a bar in its status color down the left edge, tall enough to read the
-        color at a glance. It takes the open row's place there; that row still has its raised background. */}
-    {badge ? <View testID="status-bar" pointerEvents="none" style={{ position: "absolute", left: 0, top: 6, bottom: 6, width: 3 }}>
-      <Pulse on={running && visible} style={{ flex: 1 }}>
-        <View testID="status-bar-fill" style={{ flex: 1, borderRadius: 2, backgroundColor: color }} />
-      </Pulse>
+        color at a glance. Running rows use a partial-height gliding pill so they never look like a static full bar. */}
+    {badge ? <View testID="status-bar" pointerEvents="none" style={{ position: "absolute", left: 0,
+      top: rowCount === 1 ? 4 : 6, bottom: rowCount === 1 ? 4 : 6, width: 3 }}>
+      {running ? <GlideBar color={color} on={visible} />
+        : <View testID="status-bar-fill" style={{ flex: 1, borderRadius: 2, backgroundColor: color }} />}
     </View> : null}
     {/* In "border" highlight mode, outline the open workspace in the accent color and add a left marker; in "fill" mode
         the theme's raised background fill alone highlights the active row. */}

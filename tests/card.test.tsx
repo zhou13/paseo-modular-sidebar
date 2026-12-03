@@ -5,7 +5,7 @@ import { WorkspaceCardView, displayPath } from "../client/card";
 import { sampleCard } from "../client/card-sample";
 import { cardFields, cardPresets, type CardField } from "../shared/cards";
 import { theme } from "../preview/host";
-import { WORKING_GLOW } from "../client/motion";
+import { WORKING_GLOW, GLIDE_BAR_HEIGHT } from "../client/motion";
 import { linkLook, PR_APPROVED_SVG } from "../client/card-fields";
 import { blend, raise } from "../shared/group-colors";
 
@@ -233,6 +233,13 @@ it("shows a running, waiting or failed workspace as a colored bar down the row's
     const inner = bar()?.querySelector('[data-testid="status-bar-fill"]') as HTMLElement | null;
     const probe = document.createElement("div"); probe.style.backgroundColor = expected;
     expect(color(inner)).toBe(probe.style.backgroundColor);
+    if (indicator === "running") {
+      // Running uses a partial-height gliding pill inside a faint track so it never looks like a solid full bar.
+      expect(bar()?.querySelector('[data-testid="status-bar-track"]')).toBeTruthy();
+      expect(inner?.style.height).toBe(`${GLIDE_BAR_HEIGHT}%`);
+    } else {
+      expect(bar()?.querySelector('[data-testid="status-bar-track"]')).toBeNull();
+    }
     unmount();
   }
   // No bar once it's done; the open row keeps its own, which a status bar replaces.

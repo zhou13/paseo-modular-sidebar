@@ -1,7 +1,7 @@
 // Shared motion helpers. Everything here respects the system's reduce-motion setting and stays still when it is on.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { breath } from "../shared/breath";
-import { AccessibilityInfo, Animated, Easing, Platform, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Platform } from "react-native";
 
 // React Native Web stops animations through Metro's `global`. Paseo's own bundle defines it; make sure it exists so
 // stopping a spinner or slide can never throw.
@@ -53,18 +53,26 @@ export function Spin({ on = true, children }: { on?: boolean; children: ReactNod
   return <Animated.View style={{ transform: [{ rotate }] }}>{children}</Animated.View>;
 }
 
-// Fades its content gently in and out, like a heartbeat.
-export function Pulse({ on = true, style, children }: { on?: boolean; style?: ViewStyle; children: ReactNode }) {
-  // Steady time shaped by the breathing curve: it dims and shrinks, then returns, evenly.
-  const phase = useSharedLoop("pulse", on, 1400, 0, Easing.linear);
-  const opacity = phase.interpolate({ inputRange: CURVE_STEPS, outputRange: CURVE_STEPS.map((t) => 1 - 0.65 * breath(t)) });
-  const scale = phase.interpolate({ inputRange: CURVE_STEPS, outputRange: CURVE_STEPS.map((t) => 1 - 0.2 * breath(t)) });
-  return <Animated.View style={[style, { opacity, transform: [{ scale }] }]}>{children}</Animated.View>;
+// A short gliding bar inside a faint vertical track for running rows: it never fills the full bar height, so a
+// working row stays visually distinct from a solid full-height bar (needs input, failed, or active marker).
+export const GLIDE_BAR_HEIGHT = 42;
+export function GlideBar({ color, on = true }: { color: string; on?: boolean }) {
+  // Rests centered (breath(0.25) = 0.5) when paused or with reduced motion; glides smoothly top-to-bottom when running.
+  const phase = useSharedLoop("pulse", on, 1600, 0.25, Easing.linear);
+  const travel = 100 - GLIDE_BAR_HEIGHT;
+  const top = phase.interpolate({ inputRange: CURVE_STEPS, outputRange: CURVE_STEPS.map((t) => `${Math.round(travel * breath(t) * 10) / 10}%`) });
+  const opacity = phase.interpolate({ inputRange: CURVE_STEPS, outputRange: CURVE_STEPS.map((t) => 0.65 + 0.3 * breath(t)) });
+  return <Animated.View style={{ flex: 1, position: "relative", borderRadius: 2, overflow: "hidden" }}>
+    <Animated.View testID="status-bar-track" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
+      borderRadius: 2, backgroundColor: color, opacity: 0.16 }} />
+    <Animated.View testID="status-bar-fill" style={{ position: "absolute", left: 0, right: 0, top, height: `${GLIDE_BAR_HEIGHT}%`,
+      borderRadius: 2, backgroundColor: color, opacity }} />
+  </Animated.View>;
 }
 
 // Kept subtle, but the same wash reads far weaker over a dark surface than a light one, so dark themes get more:
-// 1% to 5% on light, 3% to 12% on dark, over a slow three-second breath.
-export const WORKING_GLOW = { light: { low: 0.01, high: 0.05 }, dark: { low: 0.03, high: 0.12 }, cycleMs: 3000 };
+// 1% to 3% on light, 2% to 7% on dark, over a slow three-second breath.
+export const WORKING_GLOW = { light: { low: 0.01, high: 0.03 }, dark: { low: 0.02, high: 0.07 }, cycleMs: 3000 };
 // Points along a cycle at which the breathing curve is sampled for Animated's interpolation.
 const CURVE_STEPS = Array.from({ length: 25 }, (_, i) => i / 24);
 // A faint wash of `color` over its parent that slowly brightens and fades, for a row whose workspace is working. When
