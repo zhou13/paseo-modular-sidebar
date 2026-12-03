@@ -1,7 +1,7 @@
 {
-  "name": "@ajma/paseo-workspace-organizer",
-  "version": "0.1.4",
-  "description": "A workspace sidebar for Paseo with nested groups, rich workspace rows, filters, saved searches and GitHub status, plus confetti when a PR merges.",
+  "name": "paseo-modular-sidebar",
+  "version": "0.1.0",
+  "description": "A modular workspace sidebar for Paseo with nested groups, draggable row layouts, per-field formatting, a customizable toolbar, native status colors, GitHub status, and merge celebrations.",
   "type": "module",
   "files": [
     "paseo-plugin.json",
@@ -43,13 +43,13 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ajma/paseo-workspace-organizer.git"
+    "url": "git+https://github.com/zhou13/paseo-modular-sidebar.git"
   },
-  "homepage": "https://github.com/ajma/paseo-workspace-organizer#readme",
+  "homepage": "https://github.com/zhou13/paseo-modular-sidebar#readme",
   "bugs": {
-    "url": "https://github.com/ajma/paseo-workspace-organizer/issues"
+    "url": "https://github.com/zhou13/paseo-modular-sidebar/issues"
   },
-  "author": "Andrew Ma",
+  "author": "Yichao Zhou (based on Workspace organizer by Andrew Ma)",
   "keywords": [
     "paseo",
     "paseo-plugin",

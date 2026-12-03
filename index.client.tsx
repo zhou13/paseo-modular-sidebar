@@ -56,8 +56,8 @@ export default function contribute(client: PluginClientContext) {
   // groups; so the copies agree on one: the only host running it, else this computer's or the one picked in Groups from.
   const removeSidebar = placeSidebar({ hostId: () => index.getSnapshot()?.hostId ?? null, subscribe: index.subscribe,
     localHosts: readLocalHostIds(), initialChoice: readStoredSidebarHost(), add: () => client.addSidebarView({
-    id: "organized-workspaces", title: "Workspace organizer",
-    description: "Nested custom groups with multiline notes, tags, PRs and issues",
+    id: "modular-sidebar", title: "Modular sidebar",
+    description: "Nested groups with draggable row layouts, per-field formats, customizable toolbar, PRs and issues",
     Component: (props) => <OrganizerSidebar {...props} index={index} icons={icons} labelColors={labelColors} remoteWorkspaces={remoteWorkspaces}
       openCardSettings={() => client.openSettings("cards")}
       resolveLinks={(input) => client.rpc(resolveLinkNumbers, input)}

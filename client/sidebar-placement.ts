@@ -6,7 +6,7 @@ import { sidebarHostFor } from "../shared/sidebar-placement";
 
 // Versioned, and checked before use: copies on different hosts may run different versions of the plugin, and a
 // window keeps globalThis across plugin reloads, so a record in another shape may already be here.
-const REGISTRY_KEY = "__workspaceOrganizerCopies.v2";
+const REGISTRY_KEY = "__modularSidebarCopies.v1";
 // Long enough for this computer's daemon to report its host before another host's copy steps in.
 export const LOCAL_COPY_WAIT_MS = 2000;
 

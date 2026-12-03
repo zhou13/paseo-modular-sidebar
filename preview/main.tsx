@@ -68,7 +68,7 @@ function Preview() {
     </View>
     {/* Screenshots show an empty workspace beside the sidebar rather than these notes and settings. */}
     {showcase ? null : width >= 600 ? <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 30, gap: 20, maxWidth: 760 }}>
-      <Text style={{ color: theme.colors.foreground, fontSize: 22 }}>Workspace organizer</Text>
+      <Text style={{ color: theme.colors.foreground, fontSize: 22 }}>Modular sidebar</Text>
       <Text style={{ color: theme.colors.foregroundMuted }}>Interactive preview with sample workspaces. Drag workspaces and groups to organize them, try Group by, and search #385.</Text>
       <Text style={{ color: theme.colors.foregroundMuted }}>Selected workspace: {active?.id ?? "none"}</Text>
       <Pressable accessibilityRole="button" onPress={() => setCompact(!compact)}><Text style={{ color: theme.colors.accent }}>{compact ? "Use desktop width" : "Use compact width"}</Text></Pressable>

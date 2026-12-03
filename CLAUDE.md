@@ -1,4 +1,4 @@
-# Workspace organizer: agent guide
+# Modular sidebar: agent guide
 
 A Paseo plugin that replaces the workspace sidebar and celebrates merged PRs. The client UI is React Native rendered by React Native Web on desktop and web, and natively on phones. A daemon-side server entry indexes workspaces, looks up PRs and serves icons and colors.
 
@@ -15,7 +15,7 @@ A Paseo plugin that replaces the workspace sidebar and celebrates merged PRs. Th
 ## Verify every change
 
 1. `npm run typecheck` and `npm test`.
-2. `paseo plugin reload paseo-workspace-organizer`, then `paseo plugin logs paseo-workspace-organizer` should end with `Plugin ready`. A `codesign_util` stderr line is harmless.
+2. `paseo plugin reload paseo-modular-sidebar`, then `paseo plugin logs paseo-modular-sidebar` should end with `Plugin ready`. A `codesign_util` stderr line is harmless.
 3. For anything visual or interactive, run `npm run preview` (http://127.0.0.1:5173) and check it with the Paseo browser tools: screenshot it, and measure positions and styles with `browser_evaluate`. `browser_drag` starts a native drag but can't finish one, so test drag and drop by dispatching real `DragEvent`s from `browser_evaluate`.
 
 Done means all three pass, and you have observed the behaviour in the preview, not just in tests.

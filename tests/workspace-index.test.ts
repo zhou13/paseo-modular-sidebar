@@ -69,7 +69,7 @@ it("reconnects after the plugin or daemon restarts, and names the failure only i
   const event: IndexEvent = { hostId: "host", entries: [{ id: "w", name: "Reconnect", branch: null, labels: [], links: [] }], organization: null, error: null, github: {} };
   connections[0].receive(event);
   // A restart closes the connection; it comes straight back, so no error shows and the data stays.
-  connections[0].close("Plugin stopped: paseo-workspace-organizer");
+  connections[0].close("Plugin stopped: paseo-modular-sidebar");
   expect(index.getError()).toBeNull();
   expect(index.getSnapshot()).toEqual(event);
   await vi.advanceTimersByTimeAsync(1000);
@@ -78,15 +78,15 @@ it("reconnects after the plugin or daemon restarts, and names the failure only i
   expect(index.getSnapshot()?.entries).toEqual([]);
   // When reconnecting keeps failing, the sidebar says why, and keeps trying.
   for (let attempt = 1; attempt <= 3; attempt++) {
-    connections.at(-1)!.close("Plugin stopped: paseo-workspace-organizer");
+    connections.at(-1)!.close("Plugin stopped: paseo-modular-sidebar");
     await vi.advanceTimersByTimeAsync(30_000);
   }
-  expect(index.getError()).toMatch(/^Plugin stopped: paseo-workspace-organizer\. Retrying/);
+  expect(index.getError()).toMatch(/^Plugin stopped: paseo-modular-sidebar\. Retrying/);
   connections.at(-1)!.receive(event);
   expect(index.getError()).toBeNull();
   // Disposed, it stops reconnecting.
   const attempts = connections.length;
-  connections.at(-1)!.close("Plugin stopped: paseo-workspace-organizer");
+  connections.at(-1)!.close("Plugin stopped: paseo-modular-sidebar");
   index.dispose();
   await vi.advanceTimersByTimeAsync(60_000);
   expect(connections.length).toBe(attempts);

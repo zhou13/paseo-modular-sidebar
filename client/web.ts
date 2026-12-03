@@ -39,7 +39,7 @@ export function readLocalHostIds(): Set<string> {
 
 // The host picked in Groups from, as Paseo stores this plugin's device preferences (not a public contract), so the
 // copies agree before any sidebar has drawn. Off the web, or if unreadable, the sidebar works it out once drawn.
-export function readStoredSidebarHost(pluginId = "paseo-workspace-organizer"): string | null {
+export function readStoredSidebarHost(pluginId = "paseo-modular-sidebar"): string | null {
   if (Platform.OS !== "web") return null;
   try {
     const storage = Reflect.get(globalThis, "localStorage") as Storage | undefined;

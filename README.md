@@ -1,19 +1,19 @@
 <p align="center">
-  <img src="assets/logo.svg" width="120" height="120" alt="Workspace organizer logo">
+  <img src="assets/logo.svg" width="120" height="120" alt="Modular sidebar logo">
 </p>
 
-<h1 align="center">Workspace organizer</h1>
+<h1 align="center">Modular sidebar</h1>
 
 <p align="center">
-  <strong>A smarter workspace sidebar for <a href="https://paseo.sh">Paseo</a>, with confetti when your PRs merge.</strong><br>
-  Group, filter and act on every agent workspace, across every host, without leaving the sidebar.
+  <strong>A modular, group-based workspace sidebar for <a href="https://paseo.sh">Paseo</a>, with confetti when your PRs merge.</strong><br>
+  Organize workspaces in nested groups and customize every row, field format, and toolbar button across every host.
 </p>
 
 <p align="center">
-  <a href="https://github.com/ajma/paseo-workspace-organizer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ajma/paseo-workspace-organizer/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/zhou13/paseo-modular-sidebar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zhou13/paseo-modular-sidebar/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Paseo 0.16 or later" src="https://img.shields.io/badge/Paseo-0.16%2B-8b5cf6">
   <img alt="Desktop, web and mobile" src="https://img.shields.io/badge/runs%20on-desktop%20%C2%B7%20web%20%C2%B7%20mobile-0ea5e9">
-  <img alt="Version 0.1.4" src="https://img.shields.io/badge/version-0.1.4-10b981">
+  <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-10b981">
 </p>
 
 ---
@@ -24,7 +24,9 @@
   <img src="assets/screenshots/group-by-pr.png" width="360" alt="The same workspaces grouped by PR status in the Simple view">
 </p>
 
-When you run a dozen agents at once, a flat list of workspaces stops working. **Workspace organizer** replaces Paseo's sidebar with one built for that: drag workspaces into nested groups, see each one's agent, branch, PRs and CI at a glance, find any of them by issue number in a keystroke, and archive or jump between them without hunting. And when a PR merges, it throws you a small party.
+When you run a dozen agents at once, a flat list of workspaces stops working. **Modular sidebar** replaces Paseo's sidebar with one you can tailor to your workflow: drag workspaces into nested groups, lay out 1–4 lines per row with draggable Left/Right fields and per-field formatting, show or hide any toolbar control, read Paseo-native status bars at a glance, find any workspace by issue number in a keystroke, and celebrate when a PR merges.
+
+> Built on top of Andrew Ma's MIT-licensed [`ajma/paseo-workspace-organizer`](https://github.com/ajma/paseo-workspace-organizer).
 
 ## Highlights
 
@@ -44,7 +46,7 @@ When you run a dozen agents at once, a flat list of workspaces stops working. **
 - **Rich workspace rows** show agent and model, project, branch with git status, labels in their Paseo colors, linked PRs and issues with CI results, subagents, run timer and last activity.
 - **Compact, Simple, Full or Custom views.** Choose 1 to 4 lines per row, hide the leading icon for ultra-compact single-line rows, drag Title and fields into Left or Right slots on any line, and tailor each field's parts.
 - **Hover for the whole story.** Rest on a row for half a second and a details panel lists every field in full, with clickable links.
-- **Live status.** Running, waiting and failed rows carry a status-colored bar down their left edge; working rows glow softly and their bar pulses, CI checks spin while they run, and the open workspace is outlined. When it's scrolled out of view or inside a collapsed group, a small button at the bottom of the sidebar takes you back to it.
+- **Live status.** Running, ready-to-review, waiting and failed rows carry a left-edge bar in Paseo's native status colors (blue gliding pill while running, green for ready to review, amber for needs input, red for failed); working rows glow softly, CI checks spin while they run, and the open workspace is highlighted with your choice of Fill or Border. When it's scrolled out of view or inside a collapsed group, a small button at the bottom of the sidebar takes you back to it.
 
 ### 🔎 Find anything fast
 
@@ -104,12 +106,12 @@ See the [**user guide**](docs/guide.md) for exactly how each feature behaves.
 1. **Check your version.** Run Paseo **0.16 or later** on both the app and the daemon.
 2. **Install the plugin:**
    ```sh
-   paseo plugin install npm:@ajma/paseo-workspace-organizer
+   paseo plugin add git:zhou13/paseo-modular-sidebar
    ```
-   Or, from a clone of this repository: `paseo plugin install /path/to/paseo-workspace-organizer`.
-3. **Switch the sidebar.** In Paseo, choose **Settings → Sidebar → Sidebar view → Workspace organizer**.
+   Once listed in the Paseo plugin directory, you can also install with `paseo plugin add zhou13/paseo-modular-sidebar`, or from a local clone: `paseo plugin install /path/to/paseo-modular-sidebar`.
+3. **Switch the sidebar.** In Paseo, choose **Settings → Sidebar → Sidebar view → Modular sidebar**.
 
-Then press **Group → New group** and start dragging workspaces in. Row fields, sticky headers and where links open live in **Settings → Plugins → Workspace organizer → Sidebar**, also reachable from the toolbar's **⋯ → Plugin settings…**. Celebrations have their own **Merge celebration** screen beside it; try one with **Preview merge celebration** in ⌘K.
+Then press **Group → New group** and start dragging workspaces in. Row fields, sticky headers and where links open live in **Settings → Plugins → Modular sidebar → Sidebar**, also reachable from the toolbar's **⋯ → Plugin settings…**. Celebrations have their own **Merge celebration** screen beside it; try one with **Preview merge celebration** in ⌘K.
 
 > **Coming from Merge celebration?** This plugin includes it. Remove the old one (`paseo plugin remove paseo-merge-celebration`), or every merge celebrates twice. Its settings don't carry over.
 

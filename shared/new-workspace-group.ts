@@ -2,7 +2,7 @@
 // does not exist yet, and the sidebar files the new workspace into that group once it appears.
 import { emptyDetails, type Organization } from "./organization";
 
-export const GROUP_METADATA_KEY = "workspace-organizer.group";
+export const GROUP_METADATA_KEY = "modular-sidebar.group";
 
 export function requestedGroup(metadata: Readonly<Record<string, unknown>> | null | undefined): string | null {
   const value = metadata?.[GROUP_METADATA_KEY];

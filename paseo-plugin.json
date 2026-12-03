@@ -1,7 +1,13 @@
 {
-  "id": "paseo-workspace-organizer",
-  "name": "Workspace organizer",
-  "description": "A workspace sidebar with nested groups, rich workspace rows, filters, saved searches and GitHub status, plus confetti when a PR merges.",
+  "id": "paseo-modular-sidebar",
+  "name": "Modular sidebar",
+  "description": "A modular workspace sidebar with nested groups, draggable row layouts, per-field formatting, a customizable toolbar, native status colors, GitHub status, and merge celebrations.",
+  "translations": {
+    "zh-CN": {
+      "name": "模块化侧边栏",
+      "description": "高度可定制的 Paseo 模块化工作区侧边栏，支持嵌套分组、拖拽式多行布局、字段格式编排、自定义工具栏、原生状态配色、GitHub 状态与合并庆祝动画。"
+    }
+  },
   "requirements": {
     "paseo": ">=0.16.0"
   },
