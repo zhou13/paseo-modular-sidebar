@@ -48,6 +48,11 @@ export const GROUP_METRICS: Record<GroupSpacing, {
   },
 };
 
+// Compact view always tightens group headers and spacing to Compact; other views use the device's chosen spacing.
+export function effectiveGroupSpacing(chosen: GroupSpacing, cardMode: string): GroupSpacing {
+  return cardMode === "compact" ? "compact" : chosen;
+}
+
 // Where a header at this depth pins: below its top-level ancestor's header and every subgroup header between.
 export function stickyTop(depth: number, spacing?: GroupSpacing): number {
   const metrics = (spacing && GROUP_METRICS[spacing]) || GROUP_METRICS.normal;

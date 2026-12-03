@@ -141,13 +141,13 @@ export const cardPresets: Record<Exclude<CardMode, "custom">, {
   activeHighlight: ActiveHighlightMode;
 }> = {
   compact: {
-    fields: inOrder(["host", "links"]),
+    fields: inOrder(["links"]),
     labelLimit: "1",
     rowCount: 1,
-    fieldRows: { host: 1, links: 1 },
+    fieldRows: { links: 1 },
     fieldAlign: {},
-    fieldOrder: ["links", "host"],
-    fieldFormats: { links: ["pr_icon", "ci_icon"], host: ["dot"] },
+    fieldOrder: [],
+    fieldFormats: { links: ["pr_icon", "ci_icon"] },
     leadingIcon: false,
     activeHighlight: "fill",
   },
@@ -254,7 +254,7 @@ const layoutSchema = z.object({
 export const cardSettingsSchema = z.object({
   mode: z.enum(cardModes).catch("custom").default("custom"),
   custom: layoutSchema.catch(defaultCustom).default(defaultCustom),
-  minimalOnPhones: z.boolean().catch(false).default(false),
+  minimalOnPhones: z.boolean().catch(true).default(true),
 });
 export type CardSettings = z.infer<typeof cardSettingsSchema>;
 export const defaultCardSettings = (): CardSettings => cardSettingsSchema.parse({});
@@ -381,12 +381,18 @@ export function setRowCount(settings: CardSettings, rowCount: RowCount): CardSet
     return { ...layout, rowCount, fieldRows };
   });
 }
-// What a card draws: phones use the Simple card when asked to.
+// What a card draws: phones (Android/iOS or compact layouts) use the Compact view by default when enabled.
 // Compact, Simple, and 1-line rows always keep the title to one line; others use the device's Title lines setting.
 export function titleLinesFor(mode: CardMode, chosen: TitleLines, rowCount: RowCount = 4): TitleLines {
   return mode === "compact" || mode === "simple" || rowCount === 1 ? "1" : chosen;
 }
-export function effectiveCard(settings: CardSettings, compact: boolean, titleLines: TitleLines = "2"): {
+export function effectiveCard(
+  settings: CardSettings,
+  compact: boolean,
+  titleLines: TitleLines = "2",
+  platform?: "ios" | "android" | "web",
+): {
+  mode: CardMode;
   fields: ReadonlySet<CardField>;
   labelLimit: LabelLimit;
   titleLines: TitleLines;
@@ -398,9 +404,11 @@ export function effectiveCard(settings: CardSettings, compact: boolean, titleLin
   leadingIcon: boolean;
   activeHighlight: ActiveHighlightMode;
 } {
-  const mode = compact && settings.minimalOnPhones ? "simple" : settings.mode;
+  const onPhone = platform === "android" || platform === "ios";
+  const mode = onPhone && settings.minimalOnPhones ? "compact" : settings.mode;
   const layout = activeLayout({ ...settings, mode });
   return {
+    mode,
     fields: new Set(layout.fields),
     labelLimit: layout.labelLimit,
     titleLines: titleLinesFor(mode, titleLines, layout.rowCount),

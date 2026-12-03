@@ -29,13 +29,13 @@ it("saves labels shown, title lines per device, phone mode, and resets only row 
   fireEvent.click(screen.getByRole("radio", { name: "Title lines All" }));
   await waitFor(() => expect(getDocument("cards").custom.labelLimit).toBe("1"));
   await waitFor(() => expect(getDocument("preferences").titleLines).toBe("all"));
-  fireEvent.click(screen.getByRole("switch", { name: "Use the Simple view on phones" }));
-  await waitFor(() => expect(getDocument("cards").minimalOnPhones).toBe(true));
+  fireEvent.click(screen.getByRole("switch", { name: "Use the Compact view on phones" }));
+  await waitFor(() => expect(getDocument("cards").minimalOnPhones).toBe(false));
   fireEvent.click(screen.getByRole("button", { name: "Reset rows" }));
   expect(screen.getByText("Are you sure?")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Cancel reset" }));
   expect(screen.queryByText("Are you sure?")).toBeNull();
-  expect(getDocument("cards").minimalOnPhones).toBe(true);
+  expect(getDocument("cards").minimalOnPhones).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Reset rows" }));
   fireEvent.click(screen.getByRole("button", { name: "Confirm reset" }));
   await waitFor(() => expect(getDocument("cards")).toEqual({
@@ -44,25 +44,29 @@ it("saves labels shown, title lines per device, phone mode, and resets only row 
       fields: expect.any(Array), labelLimit: "3", rowCount: 4, fieldRows: {}, fieldAlign: {},
       fieldOrder: [], fieldFormats: {}, leadingIcon: true, activeHighlight: "border",
     },
-    minimalOnPhones: false,
+    minimalOnPhones: true,
   }));
   await waitFor(() => expect(getDocument("preferences").titleLines).toBe("2"));
   expect(getDocument("preferences").collapsed).toEqual([]);
 });
 
-it("draws sidebar cards from the saved settings and minimal cards on phones when asked", async () => {
+it("draws sidebar cards from the saved settings and Compact cards on phones by default", async () => {
   settings().unmount();
-  const sidebar = (compact: boolean) => render(<OrganizerSidebar theme={theme} layout={{ compact, platform: "web" }} index={makeIndex()}
+  const sidebar = (compact: boolean, platform: "web" | "android" = "web") => render(<OrganizerSidebar theme={theme} layout={{ compact, platform }} index={makeIndex()}
     active={{ workspace: null, agent: null }} navigation={{ openWorkspace: vi.fn(), openAgent: vi.fn(), openTerminal: vi.fn(), openProject: vi.fn() }} dismiss={vi.fn()} />);
   const view = sidebar(false);
   expect(screen.getByText(/Custom groups and a calmer workspace list/)).toBeTruthy();
   view.unmount();
-  settings();
-  fireEvent.click(screen.getByRole("switch", { name: "Use the Simple view on phones" }));
-  await waitFor(() => expect(getDocument("cards").minimalOnPhones).toBe(true));
-  cleanup();
-  sidebar(true);
+  // Android defaults to Compact view (1-line rows without notes).
+  const android = sidebar(false, "android");
   expect(screen.queryByText(/Custom groups and a calmer workspace list/)).toBeNull();
+  android.unmount();
+  settings();
+  fireEvent.click(screen.getByRole("switch", { name: "Use the Compact view on phones" }));
+  await waitFor(() => expect(getDocument("cards").minimalOnPhones).toBe(false));
+  cleanup();
+  sidebar(true, "android");
+  expect(screen.getByText(/Custom groups and a calmer workspace list/)).toBeTruthy();
 });
 
 it("opens the plugin's settings from the ⋯ menu", () => {
@@ -184,11 +188,12 @@ it("configures Compact fill highlight, left/right drag layout (including Title),
   fireEvent.click(screen.getByRole("radio", { name: "View Compact" }));
   await waitFor(() => expect(getDocument("cards").mode).toBe("compact"));
   expect(checked("radio", "Active row highlight Fill")).toBe("true");
+  expect(checked("radio", "Group spacing Compact")).toBe("true");
   expect(screen.queryByTestId("active-outline")).toBeNull();
   expect(screen.queryByTestId("field-config-labels")).toBeNull();
+  expect(screen.queryByTestId("field-config-host")).toBeNull();
   expect(screen.getByTestId("field-config-title")).toBeTruthy();
   expect(screen.getByTestId("field-config-links")).toBeTruthy();
-  expect(screen.getByTestId("field-config-host")).toBeTruthy();
   expect(screen.getByTestId("field-format-template-links").textContent).toBe("{pr_icon} {ci_icon}");
   // Enable Number and drag CI icon before PR icon.
   fireEvent.click(screen.getByRole("checkbox", { name: "Linked PRs and issues part Number" }));

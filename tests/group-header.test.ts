@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { GROUP_HEADER, GROUP_METRICS, groupSpacingModes, stickyTop, SUBGROUP_HEADER } from "../shared/group-header";
+import { effectiveGroupSpacing, GROUP_HEADER, GROUP_METRICS, groupSpacingModes, stickyTop, SUBGROUP_HEADER } from "../shared/group-header";
 
 it("makes subgroup headers about a fifth shorter, and pins each header below the ones above it", () => {
   expect(SUBGROUP_HEADER.height / GROUP_HEADER.height).toBeCloseTo(0.8, 1);
@@ -12,4 +12,7 @@ it("makes subgroup headers about a fifth shorter, and pins each header below the
   }
   expect([0, 1, 2].map((depth) => stickyTop(depth, "compact"))).toEqual([0, 28, 52]);
   expect([0, 1, 2].map((depth) => stickyTop(depth, "relaxed"))).toEqual([0, 48, 88]);
+  expect(effectiveGroupSpacing("normal", "compact")).toBe("compact");
+  expect(effectiveGroupSpacing("relaxed", "compact")).toBe("compact");
+  expect(effectiveGroupSpacing("relaxed", "custom")).toBe("relaxed");
 });

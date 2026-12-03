@@ -1067,3 +1067,17 @@ it("customizes toolbar visibility, order, and reset from the ⋯ menu", async ()
   await waitFor(() => expect(getDocument("preferences")).toMatchObject({ toolbarHidden: [], toolbarOrder: [], toolbarLabels: true }));
   expect(screen.getByTestId("toolbar-chip-filters")).toBeTruthy();
 });
+
+it("uses compact group spacing when Compact view is active and defaults to Compact on Android", async () => {
+  const desktop = show();
+  expect(desktop.getByRole("button", { name: "Collapse In progress" }).style.height).toBe("28px");
+  setDocument("cards", { ...getDocument("cards"), mode: "compact" });
+  await waitFor(() => expect(desktop.getByRole("button", { name: "Collapse In progress" }).style.height).toBe("20px"));
+  desktop.unmount();
+
+  // On Android with default settings (full/custom mode, normal group spacing), Compact applies automatically.
+  resetHost();
+  const android = render(<OrganizerSidebar theme={theme} layout={{ compact: true, platform: "android" }}
+    active={{ workspace: null, agent: null }} navigation={{ openWorkspace: vi.fn(), openAgent: vi.fn(), openTerminal: vi.fn(), openProject: vi.fn() }} dismiss={vi.fn()} index={makeIndex()} />);
+  expect(android.getByRole("button", { name: "Collapse In progress" }).style.height).toBe("20px");
+});

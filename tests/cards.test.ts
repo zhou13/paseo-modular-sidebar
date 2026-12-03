@@ -11,7 +11,7 @@ describe("card settings", () => {
     expect(settings.mode).toBe("custom");
     expect(activeLayout(settings).fields).toContain("model");
     expect(activeLayout(settings).fields).not.toContain("subtasks");
-    expect(settings.minimalOnPhones).toBe(false);
+    expect(settings.minimalOnPhones).toBe(true);
     expect(activeLayout(settings)).toMatchObject({
       rowCount: 4, fieldRows: {}, fieldAlign: {}, fieldOrder: [], fieldFormats: {}, leadingIcon: true, activeHighlight: "border",
     });
@@ -28,8 +28,8 @@ describe("card settings", () => {
       fieldFormats: {}, leadingIcon: true, activeHighlight: "border",
     });
     expect(activeLayout({ ...custom, mode: "compact" })).toEqual({
-      fields: [...cardPresets.compact.fields], labelLimit: "1", rowCount: 1, fieldRows: { host: 1, links: 1 },
-      fieldAlign: {}, fieldOrder: ["links", "host"], fieldFormats: { links: ["pr_icon", "ci_icon"], host: ["dot"] },
+      fields: ["links"], labelLimit: "1", rowCount: 1, fieldRows: { links: 1 },
+      fieldAlign: {}, fieldOrder: [], fieldFormats: { links: ["pr_icon", "ci_icon"] },
       leadingIcon: false, activeHighlight: "fill",
     });
     expect(activeLayout({ ...full, mode: "custom" }).fields).toContain("subtasks");
@@ -91,11 +91,15 @@ describe("card settings", () => {
     next = setRowCount(next, 1);
     expect(fieldRowFor(next.custom.fieldRows, "title")).toBe(1);
   });
-  it("uses the Simple card on phones only when asked", () => {
-    const settings = { ...defaultCardSettings(), mode: "full" as const, minimalOnPhones: true };
-    expect([...effectiveCard(settings, true).fields]).toEqual([...cardPresets.simple.fields]);
-    expect(effectiveCard(settings, false).fields.has("model")).toBe(true);
-    expect(effectiveCard({ ...settings, minimalOnPhones: false }, true).fields.has("model")).toBe(true);
+  it("uses the Compact card on phones (Android and iOS) by default, unless disabled", () => {
+    const settings = { ...defaultCardSettings(), mode: "full" as const };
+    expect(effectiveCard(settings, true, "2", "android").mode).toBe("compact");
+    expect([...effectiveCard(settings, true, "2", "android").fields]).toEqual([...cardPresets.compact.fields]);
+    expect(effectiveCard(settings, true, "2", "ios").mode).toBe("compact");
+    // Desktop/web always respects the chosen View even in a narrow (compact) window.
+    expect(effectiveCard(settings, true, "2", "web").mode).toBe("full");
+    expect(effectiveCard(settings, false, "2", "web").fields.has("model")).toBe(true);
+    expect(effectiveCard({ ...settings, minimalOnPhones: false }, true, "2", "android").fields.has("model")).toBe(true);
   });
   it("keeps Compact and Simple titles to one line while Full and Custom use the chosen title lines", () => {
     const settings = defaultCardSettings();
@@ -104,7 +108,7 @@ describe("card settings", () => {
     expect(effectiveCard({ ...settings, mode: "simple" }, false, "3").titleLines).toBe("1");
     expect(effectiveCard({ ...settings, mode: "full" }, false, "3").titleLines).toBe("3");
     expect(effectiveCard(settings, false, "all").titleLines).toBe("all");
-    expect(effectiveCard({ ...settings, minimalOnPhones: true }, true, "3").titleLines).toBe("1");
+    expect(effectiveCard({ ...settings, minimalOnPhones: true }, true, "3", "android").titleLines).toBe("1");
   });
   it("limits labels and counts the rest", () => {
     expect(limitLabels(["a", "b", "c"], "2")).toEqual({ shown: ["a", "b"], hidden: 1 });

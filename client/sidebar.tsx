@@ -34,7 +34,7 @@ import { useLabelColors, type LabelColorStore } from "./label-colors";
 import { useRemoteWorkspaces, type RemoteWorkspaces } from "./remote-workspaces";
 import { archiveWorkspace, useArchiveShortcut, useRowArchiver } from "./archive-shortcut";
 import { Leaving } from "./motion";
-import { GROUP_HEADER, GROUP_METRICS, stickyTop, SUBGROUP_HEADER, type GroupHeaderSize, type GroupSpacing } from "../shared/group-header";
+import { effectiveGroupSpacing, GROUP_HEADER, GROUP_METRICS, stickyTop, SUBGROUP_HEADER, type GroupHeaderSize, type GroupSpacing } from "../shared/group-header";
 import { blend, groupTint, type GroupColorFill } from "../shared/group-colors";
 import { JumpToActiveButton, useJumpToActive } from "./jump-to-active";
 import { collapsedAround, groupChain } from "../shared/jump-to-active";
@@ -217,8 +217,8 @@ export function OrganizerSidebar(props: PluginSidebarViewProps & { index: Worksp
   const cardSettings = useSettings(cards);
   const cardValues = cardSettings.status === "ready" ? cardSettings.values : null;
   const titleLines = prefs?.titleLines ?? "2";
-  const card = useMemo(() => effectiveCard(cardValues ?? defaultCardSettings(), props.layout.compact, titleLines),
-    [cardValues, props.layout.compact, titleLines]);
+  const card = useMemo(() => effectiveCard(cardValues ?? defaultCardSettings(), props.layout.compact, titleLines, props.layout.platform),
+    [cardValues, props.layout.compact, titleLines, props.layout.platform]);
   if (settings.status !== "ready") return <View style={{ padding: 12, gap: 8 }}>
     <Text style={{ color: props.theme.colors.foregroundMuted, fontSize: font.md }}>{settings.status === "loading" ? "Loading workspace organization…" : settings.error}</Text>
     {settings.status !== "loading" ? <Button theme={props.theme} label="Retry loading organization" onPress={() => void settings.reload()} /> : null}
@@ -249,7 +249,7 @@ export function OrganizerSidebar(props: PluginSidebarViewProps & { index: Worksp
       reset: () => updatePrefs((values) => ({ ...values, toolbarOrder: [], toolbarHidden: [], toolbarLabels: true })) } : undefined}
     stickyHeaders={prefs ? prefs.stickyHeaders : true}
     groupColorFill={prefs ? prefs.groupColorFill : "group"}
-    groupSpacing={prefs ? prefs.groupSpacing : "normal"}
+    groupSpacing={effectiveGroupSpacing(prefs ? prefs.groupSpacing : "normal", card.mode)}
     groupBy={prefs ? prefs.groupBy : "groups"}
     setGroupBy={(groupBy) => updatePrefs((values) => ({ ...values, groupBy }))}
     displayError={device.status === "invalid" || device.status === "error" ? device.error : device.saveError} />;

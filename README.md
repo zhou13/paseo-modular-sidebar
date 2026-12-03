@@ -6,47 +6,76 @@
 
 <p align="center">
   <strong>A modular, group-based workspace sidebar for <a href="https://paseo.sh">Paseo</a>, with confetti when your PRs merge.</strong><br>
-  Organize workspaces in nested groups and customize every row, field format, and toolbar button across every host.
+  Organize workspaces in nested groups and customize every row, field format, group density, and toolbar button across every host.
 </p>
 
 <p align="center">
   <a href="https://github.com/zhou13/paseo-modular-sidebar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zhou13/paseo-modular-sidebar/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Paseo 0.16 or later" src="https://img.shields.io/badge/Paseo-0.16%2B-8b5cf6">
   <img alt="Desktop, web and mobile" src="https://img.shields.io/badge/runs%20on-desktop%20%C2%B7%20web%20%C2%B7%20mobile-0ea5e9">
-  <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-10b981">
+  <img alt="Version 0.2.1" src="https://img.shields.io/badge/version-0.2.1-10b981">
 </p>
 
 ---
 
 <p align="center">
-  <img src="assets/screenshots/compact.png" width="340" alt="Compact view with single-line rows, nested colored groups, Paseo-native status bars, PR and CI icons, remote host dots, and a customized single-line toolbar">
+  <img src="assets/screenshots/compact.png" width="330" alt="Compact view with single-line rows, compact nested colored groups, Paseo-native status bars, PR and CI icons, and a customized icon-only toolbar">
   &nbsp;
-  <img src="assets/screenshots/sidebar.png" width="340" alt="Rich multi-line view with nested groups, agent models, branches, git status, PR numbers, CI results, labels, and notes">
+  <img src="assets/screenshots/sidebar.png" width="330" alt="Rich multi-line Custom view with nested groups, agent models, branches, git status, PR numbers, CI results, labels, and notes">
 </p>
 
-When you run a dozen agents at once, a flat list of workspaces stops working. **Modular sidebar** replaces Paseo's sidebar with one you can tailor to your workflow: drag workspaces into nested groups, lay out 1–4 lines per row with draggable Left/Right fields and per-field formatting, show or hide any toolbar control, read Paseo-native status bars at a glance, find any workspace by issue number in a keystroke, and celebrate when a PR merges.
+When you run a dozen agents at once, a flat list of workspaces stops working. **Modular sidebar** replaces Paseo's sidebar with one you can tailor down to the pixel: switch between an ultra-dense **Compact** single-line list (automatically paired with compact group headers and enabled by default on Android & iOS) and a rich multi-line **Custom** layout with 1–4 lines per row, draggable Left/Right slots, per-field formatting, a customizable toolbar, Paseo-native status bars, instant search by issue or PR number, and merge celebrations.
 
 > Built on top of Andrew Ma's MIT-licensed [`ajma/paseo-workspace-organizer`](https://github.com/ajma/paseo-workspace-organizer).
 
 ## Highlights
 
+### 📐 Compact view & modular 1–4 line rows
+
+<img src="assets/screenshots/settings.png" width="680" alt="Modular sidebar row settings showing Compact/Simple/Full/Custom presets, Fill/Border active highlight, 1-4 lines per item, draggable Left/Right row layout, field toggles, and live sample preview">
+
+- **Compact, Simple, Full, or Custom views.** **Compact** packs each workspace onto a single line with **Fill** highlight, `{pr_icon} {ci_icon}` beside the title, no leading icon, and **Compact** group spacing — and is enabled by default on **Android and iOS**.
+- **Drag Title and fields anywhere across 1–4 lines.** Place **Title** and any enabled field into **Left** or **Right** slots on Lines 1–4, reorder by dragging, toggle the leading icon, and switch between **Fill** and **Border** active row highlights with a live sample row.
+
+### 🧩 Per-field formatting & smart defaults
+
+<img src="assets/screenshots/field-formats.png" width="680" alt="Automatic per-field configuration cards for Title, Linked PRs and issues, Host with Hide local, Last activity, Agent brand mark, Model, Branch, Git status, Labels, and Use the Compact view on phones">
+
+- **Automatic option cards for every enabled field.** Turn on a field and its format controls appear right below the preview — click parts to toggle them and drag active parts to reorder:
+  - **Linked PRs and issues**: `{pr_icon}`, `{pr_link}`, `{pr_state}`, `{ci_icon}`, `{ci_text}` — approved open PRs automatically display a checkmark PR icon.
+  - **Host**: `{host_dot}`, `{host_icon}`, `{host_name}`, plus **Hide local** (on by default per device) so only remote workspaces show a host marker.
+  - **Title**, **Labels**, **Agent**, **Model**, **Branch**, **Git status**, **Last activity**, and more — each with its own parts and reset button.
+- **Phones default to Compact.** **Use the Compact view on phones** is on by default so Android and iOS open directly in the clean 1-line Compact view with Compact group spacing, without affecting your desktop layout.
+
+### 🧰 Customizable toolbar
+
+<p align="center">
+  <img src="assets/screenshots/toolbar-customize.png" width="330" alt="Customize toolbar popover inside the sidebar with visibility checkboxes, reorder arrows, Show button labels toggle, and Reset">
+</p>
+
+- **Show only the controls you use.** Open **⋯ → Customize toolbar…** (or plugin settings) to show or hide any chip or button (**Search**, **Filters**, **Saved**, **View**, **Group**, **Sort**, **Back & forward**, **Collapse all**), reorder chips by dragging or with arrows, hide labels for a single-line icon-only bar, and reset anytime.
+
 ### 🗂️ Organize it your way
+
+<p align="center">
+  <img src="assets/screenshots/edit-group.png" width="330" alt="Edit group with the group's name, parent group and a row of color swatches">
+  &nbsp;
+  <img src="assets/screenshots/group-by-pr.png" width="240" alt="Automatic grouping by PR status showing Open PR, Draft PR, Merged PR, Closed PR, and No PR">
+</p>
+
 - **Nested groups, as deep as you like.** Drag workspaces into groups, drag groups into groups, and drag to reorder.
+- **Group spacing (Compact, Normal, Relaxed).** Tune group header height and padding independently — or let **Compact** view automatically tighten group headers with zero layout shift on hover.
 - **Pick the group up front.** Paseo's **New workspace** screen gets a **Group** field beside Host and Isolation, so a new workspace lands where it belongs.
 - **Instant automatic grouping.** One click regroups everything by **Host**, **Project** or **PR status**, or shows one flat list with **None**, then back to your own groups.
 - **Color-code groups.** Pick red, orange, yellow, green, teal, blue, purple, pink or gray for a group, as a tint that works in light and dark themes, on its header alone or across everything in it.
 - **Collapse everything in one press**, with smooth sliding groups and **sticky headers** that stay pinned while you scroll.
 
-<img src="assets/screenshots/edit-group.png" width="360" alt="Edit group with the group's name, parent group and a row of color swatches">
-
 ### 👀 See everything at a glance
 
 <img src="assets/screenshots/details.png" width="680" alt="Resting on a row opens a details panel listing every field">
 
-- **Rich workspace rows** show agent and model, project, branch with git status, labels in their Paseo colors, linked PRs and issues with CI results, subagents, run timer and last activity.
-- **Compact, Simple, Full or Custom views.** Choose 1 to 4 lines per row, hide the leading icon for ultra-compact single-line rows, drag Title and fields into Left or Right slots on any line, and tailor each field's parts.
-- **Hover for the whole story.** Rest on a row for half a second and a details panel lists every field in full, with clickable links.
-- **Live status.** Running, ready-to-review, waiting and failed rows carry a left-edge bar in Paseo's native status colors (blue gliding pill while running, green for ready to review, amber for needs input, red for failed); working rows glow softly, CI checks spin while they run, and the open workspace is highlighted with your choice of Fill or Border. When it's scrolled out of view or inside a collapsed group, a small button at the bottom of the sidebar takes you back to it.
+- **Paseo-native live status.** Running, ready-to-review, waiting and failed rows carry a left-edge bar in Paseo's exact native status colors (blue gliding pill inside a faint track while running, green for ready to review, amber for needs input, red for failed); working rows glow softly, CI checks spin while they run, and a floating locate button jumps back to the open workspace whenever it is scrolled out of view or inside a collapsed group.
+- **Hover for the whole story.** Rest on a row for half a second (or long-press on mobile) and a details panel lists every field in full, even those hidden in Compact view, with clickable PR and issue links.
 
 ### 🔎 Find anything fast
 
@@ -74,34 +103,25 @@ When you run a dozen agents at once, a flat list of workspaces stops working. **
 - **Then decide**: close it, **open the workspace** (⌥O) or **archive it** (⌥A) right from the recap.
 - **Your words, your confetti.** Pick the verb and emoji, hide the issue recap, or change the confetti's size, speed and amount. Reduced motion skips the falling pieces.
 
-### 🎛️ Make it yours
-
-<img src="assets/screenshots/settings.png" width="680" alt="Modular sidebar settings showing the view presets, Fill/Border active highlight, 1-4 lines per item, draggable Left/Right row layout, field picker, and live row preview">
-
-- **Modular row layout & per-field formatting.** Drag Title and fields into Left or Right slots across 1–4 lines, pick Fill or Border active highlight, and customize each field's parts (`{pr_icon}`, `{pr_link}`, `{ci_icon}`, `{ci_text}`, `{host_dot}`, and more) with a live sample preview.
-- **A toolbar you customize.** Show or hide any chip or button (Search, Filters, Saved, View, Group, Sort, Back & forward, Collapse all), drag or reorder the chips, hide their text for an icon-only bar, and get hover hints — from **⋯ → Customize toolbar…** or plugin settings.
-- **Sort** by manual order, recent activity, name or newest.
-- **Per-device preferences** for the view, sort, grouping, collapsed groups, title lines, sticky headers and where links open.
-
 ### 🌐 Built for many hosts
-- See workspaces from **every connected host** in one list, with each host's color and badge.
+- See workspaces from **every connected host** in one list, with each host's color and badge (and **Hide local** on by default so only remote hosts take space).
 - **Finds PRs automatically**, from Paseo's own detection or through `gh` on the daemon machine.
 
 ## What's built in
 
 | Area | Feature |
 |---|---|
-| **Groups** | Nested custom groups · group colors (header, or the whole group) · drag-and-drop workspaces and groups · Group field on the New workspace screen · Group by Host / Project / PR status / None · Ungrouped section · collapse/expand all · animated collapse · sticky group headers · group spacing (Compact, Normal, Relaxed) |
-| **Rows** | Optional project icon or agent mark · status bar on the left edge · active row highlight (Fill or Border) · 1–4 lines per item with Left/Right drag-and-drop placement (including Title) and customizable field parts (`{pr_icon}`, `{pr_link}`, `{ci_icon}`, `{ci_text}`, `{host_dot}`, …) · title (1–4 lines) · last activity · agent, model, thinking level · project › workspace · branch with dirty, ahead and behind · folder or full path · labels and tags with `+N` · PRs and issues with `#` numbers, state, CI, and checkmark icon on approved PRs · subagent summary · run timer · notes · Host with Hide local toggle |
-| **Views** | Compact / Simple / Full / Custom views · active highlight (Fill / Border) · lines per item (1–4) with Left / Right drag-and-drop layout · automatic options for enabled fields · live sample in settings · simple rows on phones |
+| **Groups** | Nested custom groups · group colors (header, or the whole group) · drag-and-drop workspaces and groups · Group field on the New workspace screen · Group by Host / Project / PR status / None · Ungrouped section · collapse/expand all · animated collapse · sticky group headers · fixed-height hover headers · group spacing (Compact, Normal, Relaxed) |
+| **Rows** | Optional project icon or agent mark · left-edge status bar in Paseo-native colors with gliding running pill · active row highlight (Fill or Border) · 1–4 lines per item with Left/Right drag-and-drop placement (including Title) and customizable field parts (`{pr_icon}`, `{pr_link}`, `{ci_icon}`, `{ci_text}`, `{host_dot}`, …) · title (1–4 lines) · last activity · agent, model, thinking level · project › workspace · branch with dirty, ahead and behind · folder or full path · labels and tags with `+N` · PRs and issues with `#` numbers, state, CI, and checkmark icon on approved PRs · subagent summary · run timer · notes · Host with Hide local toggle |
+| **Views** | Compact / Simple / Full / Custom views · Compact pairs single-line rows (`{pr_icon} {ci_icon}` + Fill highlight) with Compact group spacing and is the default on Android and iOS · active highlight (Fill / Border) · lines per item (1–4) with Left / Right drag-and-drop layout · automatic options for enabled fields · live sample in settings |
 | **Details** | Hover panel with every field in full · clickable PR and issue links · long-press on phones |
 | **Search** | Text search · ⌘K Command Center results by PR or issue number · filters (status, tags, host, project, PR) with counts · two-level and emoji tags · saved searches |
 | **Navigation** | Back / Forward history with ⌘← / ⌘→, ⌘[ / ⌘] and mouse side buttons · open-workspace highlight · Current workspace button that scrolls to it and opens its collapsed groups · links open in a Paseo browser tab or your default browser (setting) |
 | **Actions** | Archive with confirmation and slide-away animation · ⌘⇧⌫ archive shortcut · edit details · rename · copy path · copy branch · pin / unpin |
-| **Toolbar** | Search · Filters · Saved · View · Group · Sort · show or hide individual chips and icon buttons · reorderable chips · ⋯ menu with Groups from (when several hosts run it), button labels toggle, Customize toolbar and plugin settings · hover hints · two-line layout in narrow sidebars |
+| **Toolbar** | Search · Filters · Saved · View · Group · Sort · show or hide individual chips and icon buttons · reorderable chips · ⋯ menu with Groups from (when several hosts run it), button labels toggle, Customize toolbar popover and plugin settings · hover hints · two-line layout in narrow sidebars |
 | **Celebrations** | Confetti and a recap when a PR merges · open or archive the workspace from the recap · ⌥O / ⌥A shortcuts · verb, emoji, issue recap and confetti settings · preview from ⌘K · desktop and web |
 | **GitHub** | Paseo-detected PRs · automatic PR lookup by branch via `gh` · manual PR and issue links across repositories · bare #numbers looked up in the workspace's repository · issues named in a workspace's title or branch linked automatically · status cached and refreshed |
-| **Polish** | Paseo-native look · smooth animations that respect reduced motion · per-device preferences · settings shared across clients |
+| **Polish** | Paseo-native look & status palette · smooth animations that respect reduced motion · per-device preferences · settings shared across clients |
 
 See the [**user guide**](docs/guide.md) for exactly how each feature behaves.
 
@@ -115,7 +135,7 @@ See the [**user guide**](docs/guide.md) for exactly how each feature behaves.
    Once listed in the Paseo plugin directory, you can also install with `paseo plugin add zhou13/paseo-modular-sidebar`, or from a local clone: `paseo plugin install /path/to/paseo-modular-sidebar`.
 3. **Switch the sidebar.** In Paseo, choose **Settings → Sidebar → Sidebar view → Modular sidebar**.
 
-Then press **Group → New group** and start dragging workspaces in. Row fields, sticky headers and where links open live in **Settings → Plugins → Modular sidebar → Sidebar**, also reachable from the toolbar's **⋯ → Plugin settings…**. Celebrations have their own **Merge celebration** screen beside it; try one with **Preview merge celebration** in ⌘K.
+Then press **Group → New group** and start dragging workspaces in. Row fields, per-field formatting, group spacing, toolbar layout, sticky headers and where links open live in **Settings → Plugins → Modular sidebar → Sidebar**, also reachable from the toolbar's **⋯ → Plugin settings…**. Celebrations have their own **Merge celebration** screen beside it; try one with **Preview merge celebration** in ⌘K.
 
 > **Coming from Merge celebration?** This plugin includes it. Remove the old one (`paseo plugin remove paseo-merge-celebration`), or every merge celebrates twice. Its settings don't carry over.
 
@@ -124,7 +144,7 @@ Then press **Group → New group** and start dragging workspaces in. Row fields,
 ## Your data
 
 - **Groups, notes, tags, links, saved searches and celebration settings** are stored in Paseo's settings on the installation's host, and every connected client shares them.
-- **View, sort, grouping, collapsed groups, the toolbar layout, sticky headers and where links open** are saved on each device.
+- **View, sort, grouping, collapsed groups, group spacing, toolbar layout, Hide local, sticky headers and where links open** are saved on each device.
 - The plugin **renames a workspace only when you choose Rename…**, and never changes labels, branches or files.
 - **Removing the plugin** deletes its settings.
 
@@ -150,4 +170,4 @@ GitHub Actions runs the typecheck and all unit tests on every push and pull requ
 
 Contributing with an AI agent? Start with [CLAUDE.md](CLAUDE.md).
 
-*Screenshots use made-up sample data: open the preview at `http://127.0.0.1:5173/?showcase` to see it, and add `&celebrate` for the celebration.*
+*Screenshots use made-up sample data: open the preview at `http://127.0.0.1:5173/?showcase` to see it (`&view=compact` for Compact view, `&settings` for Settings, `&celebrate` for the celebration).*

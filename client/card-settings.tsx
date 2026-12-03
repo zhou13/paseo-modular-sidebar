@@ -13,7 +13,7 @@ import {
   activeFieldParts, fieldPartSpecs, formatTemplateText, isDefaultFieldParts, moveFieldPart, toggleFieldPart,
   type FieldPartSpec,
 } from "../shared/field-format";
-import { GROUP_METRICS, groupSpacingLabels, groupSpacingModes } from "../shared/group-header";
+import { effectiveGroupSpacing, GROUP_METRICS, groupSpacingLabels, groupSpacingModes } from "../shared/group-header";
 import { identityText, isDarkSurface } from "../shared/identity-colors";
 import { Segmented } from "./segmented";
 import { Button } from "./controls";
@@ -189,7 +189,7 @@ export function CardSettingsScreen({ theme, layout: surface }: Pick<PluginSurfac
   const activeTargetAlign: FieldAlign = targetSlot.row > layout.rowCount ? (layout.rowCount === 1 ? "right" : "left") : targetSlot.align;
   const chosenTitleLines = prefs ? prefs.titleLines : "2";
   const titleLines = titleLinesFor(values.mode, chosenTitleLines, layout.rowCount);
-  const groupSpacing = prefs ? prefs.groupSpacing : "normal";
+  const groupSpacing = effectiveGroupSpacing(prefs ? prefs.groupSpacing : "normal", values.mode);
   const metrics = GROUP_METRICS[groupSpacing];
   const busy = settings.saving;
   const save = (next: CardSettings) => { setError(null); void settings.save(next, settings.revision).then((ok) => { if (!ok) setError(settings.saveError ?? "Couldn't save. Reload and try again."); }); };
@@ -418,7 +418,7 @@ export function CardSettingsScreen({ theme, layout: surface }: Pick<PluginSurfac
         </SettingsCard>;
       })}
       <SettingsCard>
-        <SettingsSwitch label="Use the Simple view on phones" hint="Phones use the Simple view whatever you pick above."
+        <SettingsSwitch label="Use the Compact view on phones" hint="Phones (Android and iOS) use the Compact view whatever you pick above."
           value={values.minimalOnPhones} disabled={busy} onValueChange={(minimalOnPhones) => save({ ...values, minimalOnPhones })} />
       </SettingsCard>
       <SettingsCard>
@@ -498,10 +498,13 @@ export function CardSettingsScreen({ theme, layout: surface }: Pick<PluginSurfac
       <SettingsCard>
         <View style={{ paddingHorizontal: 16 }}>
           <Row theme={theme} compact={compact} title="Group spacing"
-            hint="Controls group header height, subgroup indentation, row padding, and spacing between groups. Saved on this device only.">
+            hint="Controls group header height, subgroup indentation, row padding, and spacing between groups. Compact view uses Compact spacing automatically. Saved on this device only.">
             <Segmented theme={theme} label="Group spacing" disabled={!prefs} value={groupSpacing}
               options={groupSpacingModes.map((value) => ({ value, label: groupSpacingLabels[value] }))}
-              onChange={(next) => updatePrefs((current) => ({ ...current, groupSpacing: next }))} />
+              onChange={(next) => {
+                updatePrefs((current) => ({ ...current, groupSpacing: next }));
+                if (values.mode === "compact" && next !== "compact") save(editCustom(values, (current) => current));
+              }} />
           </Row>
           <View style={{ height: 1, backgroundColor: theme.colors.border }} />
           <Row theme={theme} compact={compact} title="Group colors"
