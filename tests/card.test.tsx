@@ -6,7 +6,7 @@ import { sampleCard } from "../client/card-sample";
 import { cardFields, cardPresets, type CardField } from "../shared/cards";
 import { theme } from "../preview/host";
 import { WORKING_GLOW, GLIDE_BAR_HEIGHT } from "../client/motion";
-import { linkLook, PR_APPROVED_SVG } from "../client/card-fields";
+import { linkLook, PR_APPROVED_SVG, statusColor } from "../client/card-fields";
 import { blend, raise } from "../shared/group-colors";
 
 const draw = (fields: readonly CardField[], extra: Partial<Parameters<typeof WorkspaceCardView>[0]> = {}) =>
@@ -227,7 +227,8 @@ it("gives PRs and issues one icon per state, shared with Edit details", () => {
 it("shows a running, waiting or failed workspace as a colored bar down the row's left edge, in place of the open row's bar", () => {
   const bar = () => screen.queryByTestId("status-bar") as HTMLElement | null;
   const color = (element: HTMLElement | null) => element && getComputedStyle(element).backgroundColor;
-  const cases = [["running", theme.colors.accent], ["needs_input", theme.colors.statusWarning], ["failed", theme.colors.statusDanger]] as const;
+  // Matches Paseo's native sidebar status dot palette (dark theme here, light theme checked below).
+  const cases = [["running", "#5caaf6"], ["attention", "#35c264"], ["needs_input", "#db932e"], ["failed", "#f7796d"]] as const;
   for (const [indicator, expected] of cases) {
     const { unmount } = draw([], { model: { ...sampleCard(Date.now()), indicator } });
     const inner = bar()?.querySelector('[data-testid="status-bar-fill"]') as HTMLElement | null;
@@ -242,6 +243,12 @@ it("shows a running, waiting or failed workspace as a colored bar down the row's
     }
     unmount();
   }
+  const light = { colors: { ...theme.colors, surface0: "#ffffff" } };
+  expect(statusColor(light, "running")).toBe("#268ae0");
+  expect(statusColor(light, "attention")).toBe("#299f51");
+  expect(statusColor(light, "needs_input")).toBe("#b37824");
+  expect(statusColor(light, "failed")).toBe("#f12e2f");
+  expect(statusColor(light, "done")).toBe(light.colors.foregroundMuted);
   // No bar once it's done; the open row keeps its own, which a status bar replaces.
   const done = draw([], { model: { ...sampleCard(Date.now()), indicator: "done" }, active: true });
   expect(bar()).toBeNull();

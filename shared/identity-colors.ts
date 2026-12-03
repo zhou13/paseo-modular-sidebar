@@ -13,6 +13,11 @@ export const identityColor = (name: IdentityColor) => base[name];
 export const identityTint = (name: IdentityColor) => `${base[name]}1a`;
 export const identityText = (name: IdentityColor, dark: boolean) => (dark ? darkText : lightText)[name];
 
+// Paseo's native sidebar status dot palette (light S / dark y in Paseo 0.16, not exposed on PluginTheme).
+const lightStatusDot: Record<string, string> = { running: "#268ae0", attention: "#299f51", needs_input: "#b37824", failed: "#f12e2f" };
+const darkStatusDot: Record<string, string> = { running: "#5caaf6", attention: "#35c264", needs_input: "#db932e", failed: "#f7796d" };
+export const statusDotColor = (indicator: string, dark: boolean): string | null => (dark ? darkStatusDot : lightStatusDot)[indicator] ?? null;
+
 // Plugin themes carry no light/dark flag, so judge by the surface color.
 export function isDarkSurface(color: string): boolean {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(color);

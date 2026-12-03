@@ -4,7 +4,7 @@ import { formatClock, formatDuration } from "../shared/activity";
 import { fieldColors, type CardField, type FieldFormats } from "../shared/cards";
 import { formatDateTime } from "../shared/card-details";
 import { activeFieldParts } from "../shared/field-format";
-import { identityText, isDarkSurface, type IdentityColor } from "../shared/identity-colors";
+import { identityText, isDarkSurface, statusDotColor, type IdentityColor } from "../shared/identity-colors";
 import type { Theme } from "./controls";
 
 export type GithubState = "open" | "draft" | "merged" | "closed" | "unknown";
@@ -37,9 +37,7 @@ export function displayPath(directory: string, full: boolean): string {
 }
 
 export function statusColor(theme: Theme, indicator: string): string {
-  return indicator === "failed" ? theme.colors.statusDanger
-    : indicator === "needs_input" || indicator === "attention" ? theme.colors.statusWarning
-    : indicator === "running" ? theme.colors.accent : theme.colors.statusSuccess;
+  return statusDotColor(indicator, isDarkSurface(theme.colors.surface0)) ?? theme.colors.foregroundMuted;
 }
 
 export function palette(theme: Theme) {

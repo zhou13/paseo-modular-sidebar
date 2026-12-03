@@ -48,7 +48,7 @@ it("shows status dots, tags in their label colors and host dots in the Filters m
     dismiss={vi.fn()} index={makeIndex()} />);
   fireEvent.click(screen.getByRole("button", { name: "Filters" }));
   const running = screen.getByRole("checkbox", { name: "Filter status Running" });
-  expect(running.querySelector(`div[style*="background-color: rgb(155, 185, 255)"]`)).not.toBeNull();
+  expect(running.querySelector(`div[style*="background-color: rgb(92, 170, 246)"]`)).not.toBeNull();
   fireEvent.click(screen.getByRole("tab", { name: "Tags" }));
   await waitFor(() => expect(screen.getByRole("checkbox", { name: "Filter tag 📲" }).innerHTML).toContain("rgba(61, 126, 166, 0.1)"));
   expect(screen.getByRole("checkbox", { name: "Filter tag plain" }).innerHTML).not.toContain("rgba(61, 126, 166");
