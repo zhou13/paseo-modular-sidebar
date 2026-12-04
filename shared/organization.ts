@@ -6,6 +6,7 @@ import { z } from "zod";
 import { groupColorFills, groupColorSchema } from "./group-colors";
 import { groupSpacingModes } from "./group-header";
 import { savedSearchSchema } from "./search";
+import { defaultToolbarHidden, defaultToolbarLabels } from "./toolbar";
 
 export const githubLinkSchema = z.object({
   kind: z.enum(["pr", "issue"]),
@@ -95,8 +96,8 @@ export const preferencesSchema = z.object({ collapsed: z.array(z.string()).defau
   titleLines: z.enum(titleLineOptions).catch("2").default("2"), groupBy: z.enum(groupByModes).catch("groups").default("groups"),
   // The toolbar chips' order (normalized with chipOrder), hidden items, and whether chips show text beside their icons.
   toolbarOrder: z.array(z.string()).catch([]).default([]),
-  toolbarHidden: z.array(z.string()).catch([]).default([]),
-  toolbarLabels: z.boolean().catch(true).default(true),
+  toolbarHidden: z.array(z.string()).catch([...defaultToolbarHidden]).default([...defaultToolbarHidden]),
+  toolbarLabels: z.boolean().catch(defaultToolbarLabels).default(defaultToolbarLabels),
   // Group headers stay at the top of the list while their workspaces scroll beneath them.
   stickyHeaders: z.boolean().catch(true).default(true),
   // In the desktop app, PR and issue links open as a Paseo browser tab in their workspace rather than the default browser.

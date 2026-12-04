@@ -14,6 +14,7 @@ import { useWorkspaceIndex, type WorkspaceIndex } from "./workspace-index";
 import type { IndexEvent } from "../shared/workspace-index";
 import { exactTag, facetKeys, filtersSchema, hasFilters, matchesFilters, prFilters, statuses, tagName, type FilterOptionIds } from "../shared/search";
 import { SearchToolbar, type ToolbarSettings } from "./search-toolbar";
+import { defaultToolbarHidden, defaultToolbarLabels } from "../shared/toolbar";
 import { useQueuedSave } from "./queued-save";
 import { useBracketShortcuts } from "./paseo-shortcuts";
 import type { GithubLink } from "../shared/organization";
@@ -246,7 +247,7 @@ export function OrganizerSidebar(props: PluginSidebarViewProps & { index: Worksp
       setOrder: (toolbarOrder) => updatePrefs((values) => ({ ...values, toolbarOrder })),
       setHidden: (toolbarHidden) => updatePrefs((values) => ({ ...values, toolbarHidden })),
       setLabels: (toolbarLabels) => updatePrefs((values) => ({ ...values, toolbarLabels })),
-      reset: () => updatePrefs((values) => ({ ...values, toolbarOrder: [], toolbarHidden: [], toolbarLabels: true })) } : undefined}
+      reset: () => updatePrefs((values) => ({ ...values, toolbarOrder: [], toolbarHidden: [...defaultToolbarHidden], toolbarLabels: defaultToolbarLabels })) } : undefined}
     stickyHeaders={prefs ? prefs.stickyHeaders : true}
     groupColorFill={prefs ? prefs.groupColorFill : "group"}
     groupSpacing={effectiveGroupSpacing(prefs ? prefs.groupSpacing : "normal", card.mode)}

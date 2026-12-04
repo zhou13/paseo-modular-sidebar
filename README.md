@@ -13,7 +13,7 @@
   <a href="https://github.com/zhou13/paseo-modular-sidebar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zhou13/paseo-modular-sidebar/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Paseo 0.16 or later" src="https://img.shields.io/badge/Paseo-0.16%2B-8b5cf6">
   <img alt="Desktop, web and mobile" src="https://img.shields.io/badge/runs%20on-desktop%20%C2%B7%20web%20%C2%B7%20mobile-0ea5e9">
-  <img alt="Version 0.2.1" src="https://img.shields.io/badge/version-0.2.1-10b981">
+  <img alt="Version 0.2.2" src="https://img.shields.io/badge/version-0.2.2-10b981">
 </p>
 
 ---
@@ -53,7 +53,7 @@ When you run a dozen agents at once, a flat list of workspaces stops working. **
   <img src="assets/screenshots/toolbar-customize.png" width="330" alt="Customize toolbar popover inside the sidebar with visibility checkboxes, reorder arrows, Show button labels toggle, and Reset">
 </p>
 
-- **Show only the controls you use.** Open **⋯ → Customize toolbar…** (or plugin settings) to show or hide any chip or button (**Search**, **Filters**, **Saved**, **View**, **Group**, **Sort**, **Back & forward**, **Collapse all**), reorder chips by dragging or with arrows, hide labels for a single-line icon-only bar, and reset anytime.
+- **Show only the controls you use.** The toolbar starts clean and icon-only with **Back & forward** and **Collapse all** hidden by default; open **⋯ → Customize toolbar…** (or plugin settings) to show or hide any chip or button (**Search**, **Filters**, **Saved**, **View**, **Group**, **Sort**, **Back & forward**, **Collapse all**), reorder chips by dragging or with arrows, turn button text labels on or off, and reset anytime.
 
 ### 🗂️ Organize it your way
 
@@ -118,7 +118,7 @@ When you run a dozen agents at once, a flat list of workspaces stops working. **
 | **Search** | Text search · ⌘K Command Center results by PR or issue number · filters (status, tags, host, project, PR) with counts · two-level and emoji tags · saved searches |
 | **Navigation** | Back / Forward history with ⌘← / ⌘→, ⌘[ / ⌘] and mouse side buttons · open-workspace highlight · Current workspace button that scrolls to it and opens its collapsed groups · links open in a Paseo browser tab or your default browser (setting) |
 | **Actions** | Archive with confirmation and slide-away animation · ⌘⇧⌫ archive shortcut · edit details · rename · copy path · copy branch · pin / unpin |
-| **Toolbar** | Search · Filters · Saved · View · Group · Sort · show or hide individual chips and icon buttons · reorderable chips · ⋯ menu with Groups from (when several hosts run it), button labels toggle, Customize toolbar popover and plugin settings · hover hints · two-line layout in narrow sidebars |
+| **Toolbar** | Icon-only by default with Back & forward and Collapse all hidden · Search · Filters · Saved · View · Group · Sort · show or hide individual chips and icon buttons · reorderable chips · ⋯ menu with Groups from (when several hosts run it), button labels toggle, Customize toolbar popover and plugin settings · hover hints · two-line layout in narrow sidebars |
 | **Celebrations** | Confetti and a recap when a PR merges · open or archive the workspace from the recap · ⌥O / ⌥A shortcuts · verb, emoji, issue recap and confetti settings · preview from ⌘K · desktop and web |
 | **GitHub** | Paseo-detected PRs · automatic PR lookup by branch via `gh` · manual PR and issue links across repositories · bare #numbers looked up in the workspace's repository · issues named in a workspace's title or branch linked automatically · status cached and refreshed |
 | **Polish** | Paseo-native look & status palette · smooth animations that respect reduced motion · per-device preferences · settings shared across clients |

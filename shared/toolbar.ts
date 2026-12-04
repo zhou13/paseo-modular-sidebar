@@ -10,6 +10,10 @@ export type ToolbarButton = typeof toolbarButtons[number];
 export const toolbarItems = [...toolbarChips, ...toolbarButtons] as const;
 export type ToolbarItem = typeof toolbarItems[number];
 
+// By default, Back & forward and Collapse all stay hidden, and chips render icon-only for a compact single-line bar.
+export const defaultToolbarHidden: readonly ToolbarItem[] = ["history", "collapseAll"];
+export const defaultToolbarLabels = false;
+
 export const toolbarItemLabels: Record<ToolbarItem, string> = {
   search: "Search",
   filters: "Filters",
@@ -77,9 +81,12 @@ export function visibleChips(order: readonly string[], hidden: readonly string[]
   return chipOrder(order).filter((chip) => !hiddenSet.has(chip));
 }
 
-// True when every toolbar setting matches its default (all items visible, default chip order, labels on).
+// True when every toolbar setting matches its default (default chip order, Back & forward + Collapse all hidden, icon-only).
 export function isToolbarDefault(order: readonly string[], hidden: readonly string[], labels: boolean): boolean {
-  if (!labels || hiddenToolbarItems(hidden).length > 0) return false;
+  if (labels !== defaultToolbarLabels) return false;
+  const normalizedHidden = hiddenToolbarItems(hidden);
+  if (normalizedHidden.length !== defaultToolbarHidden.length
+    || normalizedHidden.some((item, index) => item !== defaultToolbarHidden[index])) return false;
   const normalized = chipOrder(order);
   return normalized.every((chip, index) => chip === toolbarChips[index]);
 }

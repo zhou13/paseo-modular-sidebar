@@ -19,7 +19,7 @@ import { Segmented } from "./segmented";
 import { Button } from "./controls";
 import { preferences } from "../shared/organization";
 import {
-  chipOrder, hiddenToolbarItems, isToolbarDefault, moveChip, toggleToolbarItem,
+  chipOrder, defaultToolbarHidden, defaultToolbarLabels, hiddenToolbarItems, isToolbarDefault, moveChip, toggleToolbarItem,
   toolbarButtons, toolbarItemIcons, toolbarItemLabels, type ToolbarChip,
 } from "../shared/toolbar";
 import { WorkspaceCardView } from "./card";
@@ -196,9 +196,9 @@ export function CardSettingsScreen({ theme, layout: surface }: Pick<PluginSurfac
   const fields = new Set(layout.fields);
   const activeRows = rowCountOptions.filter((row) => row <= layout.rowCount);
   const toolbarOrder = chipOrder(prefs ? prefs.toolbarOrder : []);
-  const toolbarHidden = hiddenToolbarItems(prefs ? prefs.toolbarHidden : []);
+  const toolbarHidden = hiddenToolbarItems(prefs ? prefs.toolbarHidden : defaultToolbarHidden);
   const toolbarHiddenSet = new Set(toolbarHidden);
-  const toolbarLabels = prefs ? prefs.toolbarLabels : true;
+  const toolbarLabels = prefs ? prefs.toolbarLabels : defaultToolbarLabels;
   const toolbarIsDefault = isToolbarDefault(toolbarOrder, toolbarHidden, toolbarLabels);
 
   // Configurable fields currently added to the card, in display order.
@@ -483,9 +483,9 @@ export function CardSettingsScreen({ theme, layout: surface }: Pick<PluginSurfac
           onValueChange={(next) => updatePrefs((current) => ({ ...current, toolbarLabels: next }))} />
       </SettingsCard>
       <SettingsCard>
-        <SettingsAction label="Reset toolbar" hint="Restore all toolbar buttons, their default order, and button labels."
+        <SettingsAction label="Reset toolbar" hint="Restore the default toolbar buttons, order, and icon-only style."
           actionLabel="Reset toolbar" disabled={!prefs || toolbarIsDefault}
-          onPress={() => updatePrefs((current) => ({ ...current, toolbarOrder: [], toolbarHidden: [], toolbarLabels: true }))} />
+          onPress={() => updatePrefs((current) => ({ ...current, toolbarOrder: [], toolbarHidden: [...defaultToolbarHidden], toolbarLabels: defaultToolbarLabels }))} />
       </SettingsCard>
     </SettingsSection>
     <SettingsSection title="Groups">

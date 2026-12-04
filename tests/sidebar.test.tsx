@@ -289,7 +289,7 @@ it("filters by status and reveals matches inside collapsed groups", () => {
   openFilterTab("Status");
   fireEvent.click(screen.getByRole("checkbox", { name: "Filter status Running" }));
   expect(screen.getByRole("tab", { name: "Status, 1 selected" }).textContent).toBe("Status · 1");
-  expect(screen.getByRole("button", { name: "Filters, 1 selected" }).textContent).toContain("Filters · 1");
+  expect(screen.getByRole("button", { name: "Filters, 1 selected" })).toBeTruthy();
   expect(screen.getByText("Restructure workspace navigation")).toBeTruthy();
   expect(screen.queryByText("Search by GitHub references")).toBeNull();
   openFilterTab("Tags");
@@ -385,8 +385,8 @@ it("saves query and filters and restores them after remount", async () => {
   view.unmount(); show();
   openSaved();
   fireEvent.click(screen.getByRole("button", { name: "Use saved search My reviews" }));
-  // The pill now shows the saved search in use.
-  expect(screen.getByRole("button", { name: "Saved searches, currently My reviews" }).textContent).toContain("My reviews");
+  // The pill now reflects the saved search in use.
+  expect(screen.getByRole("button", { name: "Saved searches, currently My reviews" })).toBeTruthy();
   expect((screen.getByRole("textbox", { name: "Search workspaces" }) as HTMLInputElement).value).toBe("#385");
   expect(screen.getByText("Restructure workspace navigation")).toBeTruthy();
   expect(screen.queryByText("Search by GitHub references")).toBeNull();
@@ -686,6 +686,7 @@ it("shows how many workspaces each filter option would show, given the other sel
 });
 
 it("collapses and expands every group in one press, for your groups and automatic groups", async () => {
+  setDocument("preferences", { ...getDocument("preferences"), toolbarHidden: [] });
   const view = show();
   fireEvent.click(screen.getByRole("button", { name: "Collapse all groups" }));
   await waitFor(() => expect(screen.queryByText("Restructure workspace navigation")).toBeNull());
@@ -765,7 +766,15 @@ it("in a sorted (not Manual) view, drops a workspace into a group at its sorted 
   expect(orderBefore).not.toEqual(order);
 });
 
-it("labels every toolbar chip with text: Search, Filters, Saved, View, Group and Sort", () => {
+it("defaults to icon-only chips with Back & forward and Collapse all hidden, and labels chips when enabled", () => {
+  const view = show();
+  // Default toolbar is icon-only and hides Back & forward and Collapse all.
+  expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Collapse all groups" })).toBeNull();
+  expect(screen.getByRole("button", { name: /^Sort by, currently/ }).textContent).not.toContain("Sort");
+  view.unmount();
+
+  setDocument("preferences", { ...getDocument("preferences"), toolbarHidden: [], toolbarLabels: true });
   show();
   for (const [name, text] of [["Show search", "Search"], [/^Filters/, "Filters"], [/^Saved searches/, "Saved"], [/^View, currently/, "View"],
     [/^Group by, currently/, "Group"], [/^Sort by, currently/, "Sort"]] as const) {
@@ -793,16 +802,16 @@ it("hides and shows the chips' text from the ⋯ menu, remembered on the device"
   const view = show();
   expect(screen.queryByRole("button", { name: "Show button labels" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "More options" }));
-  expect(screen.getByRole("button", { name: "Show button labels" }).getAttribute("aria-selected")).toBe("true");
-  fireEvent.click(screen.getByRole("button", { name: "Show button labels" }));
-  expect(screen.queryByRole("button", { name: "Show button labels" })).toBeNull();
-  await waitFor(() => expect(screen.getByRole("button", { name: /^Sort by, currently/ }).textContent).not.toContain("Sort"));
-  expect(screen.getByRole("button", { name: /^Group by, currently/ }).textContent).not.toContain("Group");
-  view.unmount(); show();
-  fireEvent.click(screen.getByRole("button", { name: "More options" }));
   expect(screen.getByRole("button", { name: "Show button labels" }).getAttribute("aria-selected")).toBe("false");
   fireEvent.click(screen.getByRole("button", { name: "Show button labels" }));
+  expect(screen.queryByRole("button", { name: "Show button labels" })).toBeNull();
   await waitFor(() => expect(screen.getByRole("button", { name: /^Sort by, currently/ }).textContent).toContain("Sort"));
+  expect(screen.getByRole("button", { name: /^Group by, currently/ }).textContent).toContain("Group");
+  view.unmount(); show();
+  fireEvent.click(screen.getByRole("button", { name: "More options" }));
+  expect(screen.getByRole("button", { name: "Show button labels" }).getAttribute("aria-selected")).toBe("true");
+  fireEvent.click(screen.getByRole("button", { name: "Show button labels" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: /^Sort by, currently/ }).textContent).not.toContain("Sort"));
 });
 
 it("reorders the toolbar chips by dragging one onto another, remembered on the device", async () => {
@@ -829,6 +838,7 @@ it("reorders the toolbar chips by dragging one onto another, remembered on the d
 });
 
 it("goes back and forward through opened workspaces like a browser", () => {
+  setDocument("preferences", { ...getDocument("preferences"), toolbarHidden: [] });
   const openWorkspace = vi.fn();
   const ref = (id: string) => ({ kind: "workspace" as const, hostId: "local", id, key: workspaceKey("local", id) });
   const sidebar = (id: string) => <OrganizerSidebar theme={theme} layout={{ compact: true, platform: "web" }} active={{ workspace: ref(id), agent: null } as any}
@@ -852,39 +862,49 @@ it("goes back and forward through opened workspaces like a browser", () => {
 });
 
 it("names icon-only chips and buttons after resting on them for half a second", async () => {
+  setDocument("preferences", { ...getDocument("preferences"), toolbarHidden: [] });
   show();
-  // With text shown, chips need no hint.
-  vi.useFakeTimers();
   const sort = () => screen.getByRole("button", { name: /^Sort by, currently/ });
-  fireEvent.pointerEnter(sort(), { pointerType: "mouse" });
-  act(() => { vi.advanceTimersByTime(600); });
-  expect(screen.queryByRole("tooltip")).toBeNull();
-  fireEvent.pointerLeave(sort(), { pointerType: "mouse" });
-  vi.useRealTimers();
-  toggleLabels();
-  await waitFor(() => expect(sort().textContent).not.toContain("Sort"));
+  // By default chips are icon-only and show a hover hint after HINT_DELAY_MS.
   vi.useFakeTimers();
-  fireEvent.pointerEnter(sort(), { pointerType: "mouse" });
-  act(() => { vi.advanceTimersByTime(HINT_DELAY_MS - 50); });
-  expect(screen.queryByRole("tooltip")).toBeNull();
-  act(() => { vi.advanceTimersByTime(50); });
-  expect(screen.getByRole("tooltip").textContent).toBe("Sort");
-  fireEvent.pointerLeave(sort(), { pointerType: "mouse" });
-  expect(screen.queryByRole("tooltip")).toBeNull();
-  // Icon buttons always name what they do.
-  fireEvent.pointerEnter(screen.getByRole("button", { name: "Collapse all groups" }), { pointerType: "mouse" });
-  act(() => { vi.advanceTimersByTime(HINT_DELAY_MS); });
-  expect(screen.getByRole("tooltip").textContent).toBe("Collapse all groups");
-  vi.useRealTimers();
+  try {
+    fireEvent.pointerEnter(sort(), { pointerType: "mouse" });
+    act(() => { vi.advanceTimersByTime(HINT_DELAY_MS - 50); });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    act(() => { vi.advanceTimersByTime(50); });
+    expect(screen.getByRole("tooltip").textContent).toBe("Sort");
+    fireEvent.pointerLeave(sort(), { pointerType: "mouse" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    // Icon buttons always name what they do.
+    const collapseAll = screen.getByRole("button", { name: "Collapse all groups" });
+    fireEvent.pointerEnter(collapseAll, { pointerType: "mouse" });
+    act(() => { vi.advanceTimersByTime(HINT_DELAY_MS); });
+    expect(screen.getByRole("tooltip").textContent).toBe("Collapse all groups");
+    fireEvent.pointerLeave(collapseAll, { pointerType: "mouse" });
+  } finally {
+    vi.useRealTimers();
+  }
+  // With text shown, chips need no hint.
+  toggleLabels();
+  await waitFor(() => expect(sort().textContent).toContain("Sort"));
+  vi.useFakeTimers();
+  try {
+    fireEvent.pointerEnter(sort(), { pointerType: "mouse" });
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.pointerLeave(sort(), { pointerType: "mouse" });
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("labels the clear chip \"Clear\" while chip text is shown, and leaves just its ✕ when hidden", async () => {
   show();
   openFilterTab("Status");
   fireEvent.click(screen.getByRole("checkbox", { name: "Filter status Running" }));
-  expect(screen.getByRole("button", { name: "Clear search" }).textContent).toContain("Clear");
+  expect(screen.getByRole("button", { name: "Clear search" }).textContent).not.toContain("Clear");
   toggleLabels();
-  await waitFor(() => expect(screen.getByRole("button", { name: "Clear search" }).textContent).not.toContain("Clear"));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Clear search" }).textContent).toContain("Clear"));
 });
 
 it("archives a workspace from its row once confirmed, and brings the row back if archiving fails", async () => {
@@ -905,6 +925,7 @@ it("archives a workspace from its row once confirmed, and brings the row back if
 });
 
 it("goes back to the workspace you left from a screen like New workspace (⌘N)", () => {
+  setDocument("preferences", { ...getDocument("preferences"), toolbarHidden: [] });
   const openWorkspace = vi.fn();
   const ref = (id: string) => ({ kind: "workspace" as const, hostId: "local", id, key: workspaceKey("local", id) });
   const sidebar = (id: string | null) => <OrganizerSidebar theme={theme} layout={{ compact: true, platform: "web" }}
@@ -1053,19 +1074,21 @@ it("keeps group headers at a fixed height on hover and adjusts spacing for compa
 
 it("customizes toolbar visibility, order, and reset from the ⋯ menu", async () => {
   show();
+  expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "More options" }));
   fireEvent.click(screen.getByRole("button", { name: "Customize toolbar" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "Show Filters in toolbar" }));
-  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["filters"]));
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["filters", "history", "collapseAll"]));
   expect(screen.queryByTestId("toolbar-chip-filters")).toBeNull();
   fireEvent.click(screen.getByRole("checkbox", { name: "Show Back & forward in toolbar" }));
-  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["filters", "history"]));
-  expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["filters", "collapseAll"]));
+  expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Move Saved earlier" }));
   await waitFor(() => expect(getDocument("preferences").toolbarOrder.slice(0, 3)).toEqual(["search", "saved", "filters"]));
   fireEvent.click(screen.getByRole("button", { name: "Reset toolbar" }));
-  await waitFor(() => expect(getDocument("preferences")).toMatchObject({ toolbarHidden: [], toolbarOrder: [], toolbarLabels: true }));
+  await waitFor(() => expect(getDocument("preferences")).toMatchObject({ toolbarHidden: ["history", "collapseAll"], toolbarOrder: [], toolbarLabels: false }));
   expect(screen.getByTestId("toolbar-chip-filters")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
 });
 
 it("uses compact group spacing when Compact view is active and defaults to Compact on Android", async () => {

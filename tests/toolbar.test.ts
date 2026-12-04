@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import {
-  chipOrder, firstLineCount, hiddenToolbarItems, isToolbarDefault, moveChip, shiftChip,
+  chipOrder, defaultToolbarHidden, defaultToolbarLabels, firstLineCount, hiddenToolbarItems, isToolbarDefault, moveChip, shiftChip,
   toggleToolbarItem, toolbarChips, toolbarItems, visibleChips,
 } from "../shared/toolbar";
 import { preferences, preferencesSchema } from "../shared/organization";
@@ -26,23 +26,24 @@ it("normalizes hidden toolbar items, toggles them, filters visible chips, and de
   expect(toggleToolbarItem([], "filters")).toEqual(["filters"]);
   expect(toggleToolbarItem(["filters", "history"], "filters")).toEqual(["history"]);
   expect(visibleChips(["sort", "search"], ["filters", "saved", "history"])).toEqual(["sort", "search", "view", "group"]);
-  expect(isToolbarDefault([], [], true)).toBe(true);
-  expect(isToolbarDefault([...toolbarChips], [], true)).toBe(true);
-  expect(isToolbarDefault(["sort"], [], true)).toBe(false);
-  expect(isToolbarDefault([], ["search"], true)).toBe(false);
+  expect(isToolbarDefault([], defaultToolbarHidden, defaultToolbarLabels)).toBe(true);
+  expect(isToolbarDefault([...toolbarChips], ["collapseAll", "history"], false)).toBe(true);
+  expect(isToolbarDefault(["sort"], defaultToolbarHidden, false)).toBe(false);
+  expect(isToolbarDefault([], ["search"], false)).toBe(false);
   expect(isToolbarDefault([], [], false)).toBe(false);
+  expect(isToolbarDefault([], defaultToolbarHidden, true)).toBe(false);
   expect(toolbarItems).toContain("history");
   expect(toolbarItems).toContain("collapseAll");
 });
 
-it("remembers the chip order, hidden items and labels on the device, with everything shown by default", async () => {
+it("remembers the chip order, hidden items and labels on the device, with icon-only chips and optional icon buttons hidden by default", async () => {
   expect(preferences.version).toBeGreaterThanOrEqual(5);
-  expect(preferencesSchema.parse({})).toMatchObject({ toolbarOrder: [], toolbarHidden: [], toolbarLabels: true, stickyHeaders: true, linksInPaseo: true });
+  expect(preferencesSchema.parse({})).toMatchObject({ toolbarOrder: [], toolbarHidden: ["history", "collapseAll"], toolbarLabels: false, stickyHeaders: true, linksInPaseo: true });
   expect(preferencesSchema.parse({ stickyHeaders: false }).stickyHeaders).toBe(false);
   expect(preferencesSchema.parse({ stickyHeaders: "yes" }).stickyHeaders).toBe(true);
-  expect(preferencesSchema.parse({ toolbarLabels: "nope", toolbarOrder: "bad", toolbarHidden: "bad" })).toMatchObject({ toolbarOrder: [], toolbarHidden: [], toolbarLabels: true });
+  expect(preferencesSchema.parse({ toolbarLabels: "nope", toolbarOrder: "bad", toolbarHidden: "bad" })).toMatchObject({ toolbarOrder: [], toolbarHidden: ["history", "collapseAll"], toolbarLabels: false });
   const migrated = await preferences.migrate!({ collapsed: ["x"], groupColorFill: "header" }, 3) as Record<string, unknown>;
-  expect(migrated).toMatchObject({ collapsed: ["x"], groupColorFill: "header", toolbarHidden: [] });
+  expect(migrated).toMatchObject({ collapsed: ["x"], groupColorFill: "header", toolbarHidden: ["history", "collapseAll"], toolbarLabels: false });
 });
 
 it("fits as many chips beside the icon buttons as there is room for, and wraps the rest below", () => {

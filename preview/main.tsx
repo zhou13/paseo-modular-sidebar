@@ -25,8 +25,7 @@ const showcaseSettings = Boolean(showcase) && params.has("settings");
 if (showcase && showcaseView === "compact") {
   setDocument("cards", { mode: "compact" });
   setDocument("preferences", {
-    collapsed: [], toolbarLabels: false,
-    toolbarHidden: ["saved", "history"],
+    collapsed: [],
   });
 } else if (showcase && showcaseSettings) {
   setDocument("cards", { mode: "custom", custom: {

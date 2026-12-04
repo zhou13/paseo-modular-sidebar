@@ -62,7 +62,7 @@ it("persists all criteria and rejects ambiguous duplicate saved-search names", (
 // 0.1.0 shipped every settings document at version 1; preferences gained the picked host in version 2.
 it("versions the settings documents and fills missing preferences with defaults", () => {
   expect([organization, cards, preferences].map((definition) => definition.version)).toEqual([2, 2, 6]);
-  expect(preferencesSchema.parse({ collapsed: ["active"] })).toEqual({ collapsed: ["active"], sort: "manual", titleLines: "2", groupBy: "groups", toolbarOrder: [], toolbarHidden: [], toolbarLabels: true, stickyHeaders: true, linksInPaseo: true, sidebarHost: null, hideLocalHost: true, groupColorFill: "group", groupSpacing: "normal" });
+  expect(preferencesSchema.parse({ collapsed: ["active"] })).toEqual({ collapsed: ["active"], sort: "manual", titleLines: "2", groupBy: "groups", toolbarOrder: [], toolbarHidden: ["history", "collapseAll"], toolbarLabels: false, stickyHeaders: true, linksInPaseo: true, sidebarHost: null, hideLocalHost: true, groupColorFill: "group", groupSpacing: "normal" });
 });
 
 it("matches exact tag filters only against that tag and keeps them through saving", () => {

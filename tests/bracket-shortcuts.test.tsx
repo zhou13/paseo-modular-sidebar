@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CardSettingsScreen } from "../client/card-settings";
 import { OrganizerSidebar } from "../client/sidebar";
 import { HINT_DELAY_MS } from "../client/hint";
-import { makeIndex, resetHost, theme } from "../preview/host";
+import { getDocument, makeIndex, resetHost, setDocument, theme } from "../preview/host";
 import { workspaceKey } from "../shared/organization";
 
 // Where Paseo keeps its shortcut changes: app storage, loaded into a react-query cache.
@@ -37,6 +37,8 @@ it("hands ⌘[ / ⌘] from Paseo's Previous and Next workspace to back and forwa
 });
 
 it("names ⌘[ in the Back button's hint once Paseo no longer uses it, and ⌘← before", () => {
+  // Back & forward are hidden by default; enable them to inspect the Back button's hover hint.
+  setDocument("preferences", { ...getDocument("preferences"), toolbarHidden: [] });
   const ref = (id: string) => ({ kind: "workspace" as const, hostId: "local", id, key: workspaceKey("local", id) });
   const sidebar = (id: string) => <OrganizerSidebar theme={theme} layout={{ compact: true, platform: "web" }} active={{ workspace: ref(id), agent: null } as any}
     navigation={{ openWorkspace: vi.fn(), openAgent: vi.fn(), openTerminal: vi.fn(), openProject: vi.fn() }} dismiss={vi.fn()} index={makeIndex()} />;

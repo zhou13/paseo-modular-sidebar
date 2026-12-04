@@ -164,12 +164,17 @@ it("changes group spacing between compact, normal, and relaxed on this device", 
 
 it("shows, hides, and resets toolbar buttons in plugin settings", async () => {
   const view = settings();
+  // By default, Back & forward and Collapse all are hidden and labels are off.
+  expect(screen.getByRole("checkbox", { name: "Toolbar Back & forward" }).getAttribute("aria-checked")).toBe("false");
+  expect(screen.getByRole("checkbox", { name: "Toolbar Collapse all" }).getAttribute("aria-checked")).toBe("false");
+  expect((screen.getByRole("switch", { name: "Show button labels" }) as HTMLInputElement).checked).toBe(false);
   fireEvent.click(screen.getByRole("checkbox", { name: "Toolbar Saved" }));
-  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["saved"]));
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["saved", "history", "collapseAll"]));
   fireEvent.click(screen.getByRole("checkbox", { name: "Toolbar Collapse all" }));
-  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["saved", "collapseAll"]));
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["saved", "history"]));
   fireEvent.click(screen.getByRole("button", { name: "Reset toolbar" }));
-  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual([]));
+  await waitFor(() => expect(getDocument("preferences").toolbarHidden).toEqual(["history", "collapseAll"]));
+  expect(getDocument("preferences").toolbarLabels).toBe(false);
   view.unmount();
 });
 

@@ -14,7 +14,7 @@ import { groupByLabels, groupByModes, type GroupBy } from "../shared/grouping";
 import { Dropdown, MenuChoice } from "./dropdown";
 import { cardModeLabels, cardModes, type CardMode } from "../shared/cards";
 import {
-  chipOrder, firstLineCount, hiddenToolbarItems, isToolbarDefault, moveChip, shiftChip, toggleToolbarItem, toolbarButtons,
+  chipOrder, defaultToolbarHidden, defaultToolbarLabels, firstLineCount, hiddenToolbarItems, isToolbarDefault, moveChip, shiftChip, toggleToolbarItem, toolbarButtons,
   toolbarItemIcons, toolbarItemLabels, visibleChips, type ToolbarChip, type ToolbarItem,
 } from "../shared/toolbar";
 import { useDragDrop } from "./drag";
@@ -117,7 +117,7 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
     setCustomizingToolbar(false);
     setMenu((open) => (open === name ? null : name));
   };
-  const hiddenList = hiddenToolbarItems(toolbar?.hidden ?? []);
+  const hiddenList = hiddenToolbarItems(toolbar?.hidden ?? defaultToolbarHidden);
   const hidden = new Set(hiddenList);
   const filtersOpen = menu === "filters" && !hidden.has("filters");
   const [tab, setTab] = useState<FilterTab>("statuses");
@@ -152,7 +152,7 @@ export function SearchToolbar({ theme, criteria, onChange, tags, hosts, projects
     if (await save({ ...draft.value, savedSearches }, draft.revision)) { setSelectedId(id); setDraft(null); setError(null); setMenu(null); }
   }
   const filterCount = Object.values(criteria.filters).reduce((sum, values) => sum + values.length, 0);
-  const labelsOn = toolbar?.labels ?? true;
+  const labelsOn = toolbar?.labels ?? defaultToolbarLabels;
   const order = chipOrder(toolbar?.order ?? []);
   const shownChips = visibleChips(order, hiddenList);
   const showHistory = Boolean(history) && !hidden.has("history");
